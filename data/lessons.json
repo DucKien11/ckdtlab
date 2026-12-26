@@ -1,0 +1,16 @@
+{
+  "lessons": [
+    { "id": "9.1", "shortTitle": "DAC 3-bit điện trở trọng số", "ready": true },
+    { "id": "9.2", "shortTitle": "DAC 4-bit mạng R-2R", "ready": true },
+    { "id": "10.2", "shortTitle": "Mạch cộng đầy đủ 1-bit", "ready": true },
+    { "id": "11.1", "shortTitle": "Bộ chọn kênh MUX 2-1", "ready": true },
+    { "id": "11.2", "shortTitle": "Bộ chọn kênh MUX 4-1", "ready": true },
+    { "id": "12.1", "shortTitle": "Bộ cộng-trừ 4-bit", "ready": true },
+    { "id": "12.2", "shortTitle": "Giải mã BCD ra LED 7 thanh", "ready": true },
+    { "id": "13.1", "shortTitle": "Flip-flop loại D", "ready": true },
+    { "id": "13.2", "shortTitle": "Flip-flop loại J-K", "ready": true },
+    { "id": "14.1", "shortTitle": "Bộ đếm không đồng bộ 4-bit", "ready": true },
+    { "id": "15.1", "shortTitle": "Thanh ghi dịch 4-bit SISO", "ready": true },
+    { "id": "15.2", "shortTitle": "Thanh ghi dịch 4-bit PISO", "ready": true }
+  ]
+}
