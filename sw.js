@@ -1,7 +1,6 @@
-const STATIC_CACHE = "ckdtlab-static-v2";
-const RUNTIME_CACHE = "ckdtlab-runtime-v2";
+const STATIC_CACHE = "ckdtlab-static-v3";
+const RUNTIME_CACHE = "ckdtlab-runtime-v3";
 
-// Nạp sẵn toàn bộ giao diện, cả 12 file dữ liệu bài học và toàn bộ ảnh mạch ngay lần mở đầu tiên có mạng
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -63,7 +62,6 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Nhận danh sách URL từ trang chính để cache bổ sung mọi ảnh mới upload lên GitHub repo
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "WARM_CACHE" && Array.isArray(event.data.urls)) {
     event.waitUntil(
@@ -87,14 +85,17 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-
-  // Không cache các cuộc gọi tới GitHub API
   if (url.hostname === "api.github.com") return;
-
-  // Chỉ xử lý tài nguyên cùng origin
   if (url.origin !== self.location.origin) return;
 
-  // Network-First cho JSON và HTML để luôn cập nhật mới nhất khi có mạng, mất mạng rơi về Cache ngay
+  // Ảnh lưu trực tiếp cục bộ trên trình duyệt (images/local-...) lấy thẳng từ RUNTIME_CACHE
+  if (url.pathname.includes("/images/local-")) {
+    event.respondWith(
+      caches.match(req, { ignoreSearch: true }).then((cached) => cached || new Response("", { status: 404 }))
+    );
+    return;
+  }
+
   const isDynamicData =
     url.pathname.endsWith(".json") ||
     url.pathname.endsWith(".html") ||
@@ -118,7 +119,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-First kèm cập nhật ngầm cho ảnh, CSS, JS, tài liệu gốc
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
       const networkFetch = fetch(req)
