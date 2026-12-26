@@ -1,0 +1,9 @@
+{
+  "name": "CKDTLAB - Tra cứu thực hành IT2140",
+  "short_name": "CKDTLAB",
+  "description": "Web tra cứu nhanh 12 bài thực hành Điện tử cho CNTT (IT2140)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e40af"
+}
