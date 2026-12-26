@@ -1,0 +1,133 @@
+{
+  "id": "15.1",
+  "title": "Bài 15.1. Thanh ghi dịch 4-bit SISO",
+  "shortTitle": "Thanh ghi dịch 4-bit SISO",
+  "summary": "Mạch này là thanh ghi dịch 4-bit SISO (Serial In – Serial Out: Vào nối tiếp – Ra nối tiếp) ghép từ 4 bộ Flip-flop D dùng chung một đường xung Clock. Một bit dữ liệu đưa vào cửa Data in sẽ nhảy vào Q0 ở xung Clock thứ 1, dịch dần qua Q1, Q2 và bước ra ở đầu cuối Data out (Q3) đúng vào xung Clock thứ 4; gạt Clear = 0 là xóa sạch cả 4 ô về 0 ngay lập tức.",
+  "components": [
+    {
+      "name": "2 con IC 74LS74 (tổng cộng 4 bộ Flip-flop D xúc phát sườn lên: FF0, FF1, FF2, FF3)",
+      "role": "Xếp thành 4 toa tàu nhớ nối đuôi nhau: cứ mỗi sườn lên của xung Clock, toa sau chép lấy bit dữ liệu của toa ngay trước mình.",
+      "why": "Khác hẳn Bài 14.1 (nối Q̄ vào Clock tầng sau), ở đây cả 4 chân Clock nối chung một dây (đồng bộ), còn dữ liệu nối thẳng từ chân ra thuận Q của tầng trước sang chân vào D của tầng sau. Vì 74LS74 chỉ chụp dữ liệu đúng tích tắc sườn lên 0→1 cực nhanh, toa sau luôn kịp chụp giá trị cũ của toa trước trước khi toa trước đổi sang số mới!",
+      "pins": [
+        "Nguồn & Đất (cả 2 con U1, U2): Chân 14 nối +5V (VCC), Chân 7 nối đất 0V (GND).",
+        "4 chân Preset (PRĒ / S̄) — KHÔNG VẼ TRÊN HÌNH NHƯNG BẮT BUỘC PHẢI NỐI!: Chân 4 và Chân 10 của cả U1 lẫn U2 BẮT BUỘC nối hết lên +5V! Quên để chạm đất là đầu ra bị kẹt cứng ở 1!",
+        "Đường dây chung Clock (nối thông cả 4 bộ FF): Nối chung Chân 3 (U1) + Chân 11 (U1) + Chân 3 (U2) + Chân 11 (U2) ra nút bấm hoặc máy phát xung.",
+        "Đường dây chung Clear (CL̄ - xóa ở mức 0): Nối chung Chân 1 (U1) + Chân 13 (U1) + Chân 1 (U2) + Chân 13 (U2) ra công tắc Clear (0V = xóa sạch về 0000; +5V = cho phép chạy dịch).",
+        "Đường truyền dữ liệu nối đuôi (Q → D): Công tắc Data in → Chân 2 (U1 - D0); Chân 5 (U1 - Q0) → Chân 12 (U1 - D1); Chân 9 (U1 - Q1) → Chân 2 (U2 - D2); Chân 5 (U2 - Q2) → Chân 12 (U2 - D3); Đầu ra cuối Data out lấy tại CHÂN 9 (U2 - Q3)."
+      ]
+    },
+    {
+      "name": "Công tắc Data in, Công tắc Clear & Nút bấm / Máy tạo xung Clock",
+      "role": "Đưa từng bit 0 hoặc 1 vào đầu hàng (Data in), phát từng nhịp đẩy hàng dịch sang phải (Clock) và xóa trắng cả 4 ô nhớ khi cần (Clear).",
+      "why": "Chân Clear trên sơ đồ có vòng tròn nhỏ (tích cực mức thấp): kéo xuống 0V là xóa tức thì bất chấp Clock, nên lúc muốn dịch dữ liệu bắt buộc phải gạt Clear lên +5V. Dùng máy tạo xung vuông 1 Hz (0V–5V) sẽ tránh được lỗi rung nút bấm làm bit nhảy cóc.",
+      "pins": [
+        "Công tắc Data in (3 chân): Chân giữa vào chân 2 của U1 (D0); hai chân bìa nối +5V và GND.",
+        "Công tắc Clear (3 chân): Chân giữa vào đường chung Clear (chân 1, 13 của U1 & U2); hai chân bìa nối +5V và GND.",
+        "Máy tạo xung Clock: Sóng vuông TTL 0V–5V (tần số 1 Hz, Vpp = 5V, DC Offset = +2,5V), dây đỏ vào đường chung Clock, dây đen vào GND."
+      ]
+    },
+    {
+      "name": "Thiết bị đo đầu ra Data out (Đồng hồ vạn năng hoặc LED + Trở 330 Ω)",
+      "role": "Theo dõi bit dữ liệu bước ra ở chân cuối Q3 (chân 9 của U2) sau 4 nhịp xung Clock.",
+      "why": "Trong mục linh kiện trang 11 của đề thi có ghi 2 điện trở 330 Ω nhưng không ghi chữ LED: nếu trên bàn thi có phát sẵn LED (hoặc mượn từ hộp chung) thì gắn LED qua trở 330 Ω vào Q3 (và Q0..Q2 nếu đủ) nhìn cực trực quan; nếu không có LED thì kẹp đồng hồ vạn năng thang DCV vào chân 9 của U2 (0V = bit 0, ~4V = bit 1).",
+      "pins": [
+        "Điểm đo Data out (Q3): Chân 9 của IC 74LS74 thứ hai (U2) → nối que đỏ đồng hồ (que đen nối GND), hoặc nối qua trở 330 Ω tới chân dài LED (chân ngắn LED nối GND)."
+      ]
+    }
+  ],
+  "howItWorks": [
+    "Bước 1 (Xóa sạch thanh ghi về 0000): Bật nguồn +5V, gạt công tắc Clear xuống 0V một tích tắc để ép cả 4 ô Q0 = Q1 = Q2 = Q3 = 0, rồi gạt Clear lên +5V giữ nguyên ở đó suốt quá trình dịch.",
+    "Bước 2 (Đặt bit cần gửi ở cửa Data in): Ví dụ gạt Data in = 1 (+5V). Lúc chưa có xung Clock, bit 1 này mới đứng chờ ngoài cửa chân D0 (chân 2 của U1), bên trong Q0..Q3 vẫn là 0000.",
+    "Bước 3 (Xung Clock 1 → Vào Q0): Xung Clock nảy sườn lên lần 1, FF0 chộp lấy số 1 đưa vào Q0 (trạng thái Q0 Q1 Q2 Q3 = 1 0 0 0). Giả sử ngay sau đó ta gạt trả Data in về 0 để nhìn riêng một bit 1 này trôi đi.",
+    "Bước 4 (Xung Clock 2, 3, 4 → Trôi dần ra Q3): Ở xung thứ 2, số 1 nhảy sang Q1 (0 1 0 0); ở xung thứ 3, số 1 nhảy sang Q2 (0 0 1 0); và đúng ở XUNG THỨ 4, số 1 bước ra cửa cuối Data out tại Q3 (0 0 0 1)! Nếu có thêm xung thứ 5 (với Data in = 0), số 1 đó trôi hẳn ra ngoài và cả 4 ô lại về 0 0 0 0."
+  ],
+  "switchTableNote": "Bảng dưới minh họa bài kiểm tra rõ nhất trên bàn thi: xóa sạch bằng Clear = 0, sau đó nạp một bit 1 vào ở xung đầu tiên rồi trả Data in = 0 để đếm đúng 4 xung bit 1 xuất hiện ở Q3.",
+  "switchTable": [
+    {
+      "action": "Gạt Clear = 0 (0V), bất kể Clock và Data in đang ở mức nào",
+      "result": "Q0 = 0, Q1 = 0, Q2 = 0, Data out (Q3) = 0 (0V / tắt hết).",
+      "why": "Chân Clear tích cực mức thấp (Clear = 0 là xóa) ép trực tiếp cả 4 Flip-flop về 0 ngay lập tức."
+    },
+    {
+      "action": "Gạt Clear = 1 (+5V), đặt Data in = 1 → Cấp XUNG CLOCK THỨ 1",
+      "result": "Q0 = 1 | Q1 = 0 | Q2 = 0 | Data out (Q3) = 0 (0V).",
+      "why": "Bit 1 từ Data in vừa bước vào toa đầu tiên Q0; các toa sau chụp lại các số 0 cũ của toa trước."
+    },
+    {
+      "action": "Giữ Clear = 1, gạt Data in = 0 → Cấp XUNG CLOCK THỨ 2",
+      "result": "Q0 = 0 | Q1 = 1 | Q2 = 0 | Data out (Q3) = 0 (0V).",
+      "why": "Bit 1 từ Q0 dịch sang Q1, trong khi số 0 mới từ Data in bước vào thế chỗ ở Q0."
+    },
+    {
+      "action": "Giữ Clear = 1, giữ Data in = 0 → Cấp XUNG CLOCK THỨ 3",
+      "result": "Q0 = 0 | Q1 = 0 | Q2 = 1 | Data out (Q3) = 0 (0V).",
+      "why": "Bit 1 tiếp tục dịch từ Q1 sang Q2 (sát cửa ra)."
+    },
+    {
+      "action": "Giữ Clear = 1, giữ Data in = 0 → Cấp XUNG CLOCK THỨ 4",
+      "result": "Q0 = 0 | Q1 = 0 | Q2 = 0 | Data out (Q3) = 1 (~3,8–4,5 V / đèn Q3 SÁNG!).",
+      "why": "Đúng nhịp xung thứ 4, bit 1 dịch từ Q2 ra tới Q3 (Data out) hoàn tất hành trình qua 4 tầng."
+    },
+    {
+      "action": "Giữ Clear = 1, giữ Data in = 0 → Cấp thêm XUNG CLOCK THỨ 5",
+      "result": "Q0 = 0 | Q1 = 0 | Q2 = 0 | Data out (Q3) = 0 (0V / đèn Q3 tắt).",
+      "why": "Bit 1 bị đẩy tuột ra khỏi thanh ghi, cả 4 ô nhớ chứa toàn số 0 mới nạp vào."
+    }
+  ],
+  "qa": [
+    {
+      "q": "SISO là viết tắt của chữ gì và thanh ghi dịch 4-bit này dùng để làm gì trong thực tế?",
+      "a": "Dạ SISO là Serial In – Serial Out, nghĩa là Vào nối tiếp – Ra nối tiếp trên một đường dây dữ liệu. Trong thực tế mạch này dùng để lưu tạm 4 bit dữ liệu trên đường truyền nối tiếp hoặc làm bộ tạo trễ thời gian số: mọi chuỗi tín hiệu đi vào cửa Data in sẽ xuất hiện lại y hệt ở Data out nhưng chậm hơn đúng 4 chu kỳ xung Clock."
+    },
+    {
+      "q": "Cũng dùng 2 con IC 74LS74 giống hệt Bài 14.1 (bộ đếm), vậy cách đi dây của Bài 15.1 này khác Bài 14.1 ở hai điểm cốt lõi nào?",
+      "a": "Dạ khác hẳn ở hai chỗ ạ! Một là dây xung Clock: Bài 14.1 là không đồng bộ (chỉ cấp Clock vào FF0 rồi lấy Q̄ kích Clock tầng sau), còn Bài 15.1 là mạch đồng bộ nên cả 4 chân Clock nối chung vào 1 sợi dây duy nhất. Hai là dây dữ liệu: Bài 14.1 nối vòng Q̄ về D của chính nó để tự đảo, còn Bài 15.1 nối chân ra thuận Q của con trước sang chân D của con kế tiếp để chuyền dữ liệu đi."
+    },
+    {
+      "q": "Thầy gạt Data in lên 1 rồi cấp xung Clock: hỏi ở xung thứ mấy bit 1 vào tới Q0 và đến xung thứ mấy thì nó ló ra ở Data out (Q3)?",
+      "a": "Dạ ngay ở sườn lên của xung Clock thứ 1 là bit 1 được nạp vào nằm ở Q0 ạ. Sau đó qua xung 2 nó sang Q1, xung 3 sang Q2, và đúng sườn lên của xung Clock thứ 4 thì nó xuất hiện ở đầu ra cuối cùng Data out (Q3)."
+    },
+    {
+      "q": "Tại sao cả 4 bộ Flip-flop cùng nhận chung 1 cú bấm Clock một lúc, mà bit 1 ở Data in không chạy tuột một phát xuyên thẳng từ D0 ra tuốt Q3 ngay trong xung đầu tiên luôn?",
+      "a": "Dạ nhờ hai đặc tính vật lý của IC 74LS74: nó chỉ chộp dữ liệu trong tích tắc cực ngắn lúc sườn xung vừa nhích từ 0 lên 1, và bản thân mỗi Flip-flop có một độ trễ truyền lan từ lúc nhận Clock tới lúc chân Q kịp đổi giá trị. Nhờ chân Q0 đổi chậm hơn khoảnh khắc chụp một chút xíu (vài nano-giây), nên tại sườn lên đó FF1 vẫn chụp kịp con số 0 cũ của Q0 chứ chưa bị con số 1 mới tràn sang."
+    },
+    {
+      "q": "Nếu thầy không phát IC 74LS74 mà bắt em lấy 4 mạch chốt D nhạy mức ở Bài 13.1 ghép lại làm thanh ghi dịch này thì có chạy được không?",
+      "a": "Dạ hỏng ngay không dịch từng bước được ạ! Vì mạch chốt D ở Bài 13.1 mở thông cửa suốt thời gian giữ Clock = 1, nên chỉ cần em ấn giữ nút Clock một cái là bit 1 từ Data in chạy xuyên tuột một mạch qua cả 4 tầng ra thẳng Q3 ngay lập tức; thanh ghi dịch bắt buộc phải dùng Flip-flop xúc phát theo sườn như 74LS74."
+    },
+    {
+      "q": "Chân Clear làm việc ở mức mấy? Nếu em lỡ gạt công tắc Clear về 0 rồi cứ thế bấm Clock liên tục với Data in = 1 thì đầu ra thế nào?",
+      "a": "Dạ chân Clear có vòng tròn đảo ở đầu vào nên tích cực ở mức thấp: Clear = 0 là xóa, Clear = 1 (+5V) mới cho phép chạy. Vì chân Clear là lệnh bất đồng bộ có quyền ưu tiên đè lên cả Clock, nên nếu vẫn để Clear = 0 thì cả 4 tầng bị ghim chết ở 0000, bấm bao nhiêu xung Clock đầu ra Q3 vẫn bằng 0V."
+    },
+    {
+      "q": "Trên Hình 1 của đề không hề vẽ chân Preset (chân 4 và chân 10 của 74LS74), vậy lúc cắm mạch thật em bỏ trống 4 chân đó có sao không?",
+      "a": "Dạ trên IC thật vẫn có 4 chân Preset (S̄) tích cực mức thấp đó nên em bắt buộc phải cắm dây nối cả 4 chân (chân 4 và 10 của cả hai IC) lên +5V cho an toàn tuyệt đối. Nếu để trống dễ bắt nhiễu hoặc vô tình chạm dây mát vào là Flip-flop bị ép cứng lên mức 1 không dịch xuống 0 được."
+    },
+    {
+      "q": "Lắp xong xuôi, em đặt Data in = 1 rồi cấp đủ 4 xung, thậm chí 10 xung Clock mà đo ở Q3 vẫn cứ 0V suốt, em kiểm tra gì trước?",
+      "a": "Dạ đầu tiên em đo chân Clear (chân 1 và 13) xem đã lên +5V chưa hay đang bị kẹt ở 0V xóa mạch. Nếu Clear đã ở +5V rồi thì em kẹp đồng hồ đo đuổi theo từng toa từ trái sang phải (Q0 ở chân 5 U1 → Q1 ở chân 9 U1 → Q2 ở chân 5 U2 → Q3 ở chân 9 U2) sau mỗi nhịp xung: toa nào còn lên 5V mà toa kế bên mất 0V là đứt đúng sợi dây nối Q→D ở mắt xích đó!"
+    },
+    {
+      "q": "Từ mạch SISO 4-bit này, làm sao biến nó thành mạch SIPO (vào nối tiếp – ra song song) hoặc biến thành bộ đếm vòng (Ring Counter)?",
+      "a": "Dạ muốn thành SIPO (Serial In – Parallel Out) thì không phải sửa một sợi dây IC nào cả, em chỉ cần trích thêm 3 đầu dây ra ở Q0, Q1, Q2 (cùng với Q3 đang có sẵn) để đọc cả 4 bit cùng lúc sau khi dịch xong! Còn muốn biến thành bộ đếm vòng chạy đuổi đèn xoay tròn mãi mãi thì em nối thêm 1 sợi dây vòng từ đầu ra cuối Q3 quay ngược về cửa đầu Data in (D0)."
+    }
+  ],
+  "docs": [
+    {
+      "label": "Đề thi gốc Bài 15.1 (De_thi_cuoi_ky_IT2140.pdf - Trang 11)",
+      "url": "De_thi_cuoi_ky_IT2140.pdf#page=11"
+    },
+    {
+      "label": "Tài liệu đầy đủ + Bảng đấu chân Bài 15.1 (TaiLieu.pdf - Trang 116)",
+      "url": "TaiLieu.pdf#page=116"
+    },
+    {
+      "label": "Tài liệu rút gọn có ảnh Tinkercad Bài 15.1 (TL2.pdf - Trang 82)",
+      "url": "TL2.pdf#page=82"
+    },
+    {
+      "label": "File Word gốc (Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx)",
+      "url": "Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx"
+    }
+  ]
+}
