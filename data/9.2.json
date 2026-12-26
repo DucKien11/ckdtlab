@@ -1,0 +1,184 @@
+{
+  "id": "9.2",
+  "title": "Bài 9.2. DAC 4-bit dùng mạng điện trở R-2R",
+  "shortTitle": "DAC 4-bit mạng R-2R",
+  "summary": "Mạch này là bộ DAC (Digital-to-Analog Converter - đổi số sang điện áp tương tự) 4-bit dùng mạng thang điện trở R-2R: đổi 4 công tắc từ 0000 đến 1111 thành 16 mức điện áp âm từ 0 V đến -4,6875 V (mỗi nấc -0,3125 V). CHÚ Ý NGƯỢC VỚI BÀI 9.1: Công tắc S4 (V4, nằm sát Op-amp nhất) nặng nhất (-2,5 V), còn S1 (V1, xa Op-amp nhất) nhẹ nhất (-0,3125 V)!",
+  "components": [
+    {
+      "name": "IC LM741 (Op-amp - Bộ khuếch đại thuật toán, vỏ 8 chân)",
+      "role": "Hút dòng điện tổng từ đầu cuối bên phải của thang R-2R và biến nó thành điện áp âm Vo ở chân 6.",
+      "why": "Chân 3 (+) nối đất 0V nên chân 2 (-) luôn được ghim ở mức đất ảo 0V. Chính điểm đất ảo 0V này giữ cho đầu bên phải của thang điện trở luôn nhìn thấy mức 0V cố định, giúp quy luật chia đôi dòng điện của thang R-2R không bị xô lệch.",
+      "pins": [
+        "Nguồn đối xứng: Chân 7 nối +15V (V+), Chân 4 nối -15V (V-). Nhớ nối chung GND của nguồn ±15V với GND của nguồn +5V.",
+        "Đầu vào không đảo: Chân 3 nối thẳng xuống 0V (GND).",
+        "Đầu vào đảo (Nút cuối thang): Chân 2 nối với Nút 4 (điểm gặp nhau của nhánh dọc 2R của S4, điện trở ngang R từ Nút 3 sang, và điện trở hồi tiếp RF).",
+        "Đầu ra: Chân 6 nối với đầu còn lại của RF và nối que đỏ đồng hồ đo Vo. Các chân 1, 5, 8 bỏ trống."
+      ]
+    },
+    {
+      "name": "Mạng thang R-2R & RF (dùng đủ hết cả 14 con điện trở 10 kΩ đề phát!)",
+      "role": "Tự động chia đôi dòng điện qua mỗi bậc thang để tạo tỉ lệ trọng số 1 : 2 : 4 : 8 mà chỉ cần đúng 2 giá trị điện trở là R (10 kΩ) và 2R (20 kΩ).",
+      "why": "Ở nút ngoài cùng bên trái (Nút 1), nhánh chốt đất 2R mắc song song với nhánh công tắc 2R tạo thành tổng trở đúng bằng R (20k // 20k = 10k); cộng nối tiếp với bậc ngang R (10k) sang Nút 2 lại thành đúng 2R (20k)! Cứ thế lặp lại ở mọi nút, nên lùi xa Op-amp mỗi bậc là dòng điện bị cưa đôi đúng một nửa.",
+      "pins": [
+        "1 nhánh chốt đất 2R = 20 kΩ (2 con 10k nối tiếp) — CỰC DỄ QUÊN: Nối từ Nút 1 (ngoài cùng bên trái) thẳng xuống GND. Thiếu nhánh này là cả thang chia sai hết!",
+        "4 nhánh dọc 2R = 20 kΩ (4 cặp × 2 con = 8 con 10k): Nối từ chân giữa của 4 công tắc S1, S2, S3, S4 lần lượt xuống Nút 1, Nút 2, Nút 3, Nút 4 (trong đó Nút 4 chính là chân 2 của LM741).",
+        "3 bậc ngang R = 10 kΩ (3 con 10k đơn): Nối giữa Nút 1 ↔ Nút 2, Nút 2 ↔ Nút 3, và Nút 3 ↔ Nút 4 (chân 2 LM741).",
+        "1 điện trở hồi tiếp RF = 10 kΩ (1 con 10k cuối cùng): Nối từ chân 2 sang chân 6 của LM741. Cộng lại: 2 + 8 + 3 + 1 = vừa khít 14 con 10 kΩ!"
+      ]
+    },
+    {
+      "name": "4 công tắc gạt 3 chân (S1, S2, S3, S4 ứng với V1, V2, V3, V4)",
+      "role": "Cấp +5V (bit 1) hoặc nối chặt xuống 0V (bit 0) cho 4 nhánh dọc 2R của thang.",
+      "why": "Trong mạng R-2R, nhánh nào ở mức 0 BẮT BUỘC phải nối thật xuống 0V (GND) chứ tuyệt đối không được để hở! Nếu để hở, điện trở nhánh đó biến thành vô cùng làm hỏng tỉ lệ chia đôi của cả các công tắc khác đang bật.",
+      "pins": [
+        "Vị trí vật lý từ trái sang phải theo Hình 2 đề thi: S1 (V1, sát nhánh chốt đất, xa Op-amp nhất = LSB nhẹ nhất) → S2 (V2) → S3 (V3) → S4 (V4, sát chân 2 Op-amp nhất = MSB nặng nhất).",
+        "Hai chân bìa mỗi công tắc: Một bên nối +5V (Vref), bên kia nối chắc chắn xuống GND. Chân giữa nối vào nhánh dọc 2R (20 kΩ)."
+      ]
+    }
+  ],
+  "howItWorks": [
+    "Bước 1 (Giữ thế cân bằng cho thang): Cấp ±15V nuôi LM741, nối chân 3 xuống GND để chân 2 trở thành đất ảo 0V. Nhờ nhánh 2R chốt đất ở đầu trái và đất ảo 0V ở đầu phải, tại bất kỳ nút nào trên thang nhìn về hai phía đều thấy trở kháng đối xứng 2R.",
+    "Bước 2 (Bit sát Op-amp nhất S4 / V4 đi thẳng): Khi gạt S4 = 1 (+5V), dòng điện đi qua nhánh 2R (20 kΩ) đổ thẳng vào Nút 4 (chân 2 LM741) với độ lớn 5V / 20k = 0,25 mA, chảy qua RF = 10 kΩ tạo mức đóng góp lớn nhất: -2,5 V.",
+    "Bước 3 (Các bit xa hơn bị chia đôi qua từng bậc thang): Khi gạt S3 = 1, dòng tới Nút 3 bị chia đôi một lần trước khi sang chân 2 nên chỉ đóng góp một nửa của S4 là -1,25 V. Tương tự S2 bị chia đôi 2 lần góp -0,625 V; còn S1 ở xa nhất bị chia đôi tiếp nên góp đúng -0,3125 V.",
+    "Bước 4 (Tổng hợp ra 16 mức áp tại chân 6): Khi bật nhiều công tắc cùng lúc, dòng điện các nhánh cộng dồn tuyến tính tại chân 2 rồi đi qua RF = 10 kΩ ra chân 6 theo đúng công thức đề: Vo = -(V1 + 2·V2 + 4·V3 + 8·V4) / 16."
+  ],
+  "switchTableNote": "CHÚ Ý CỰC QUAN TRỌNG KHI GHI BÁO CÁO: Theo công thức đề Vo = -(RF/R)·(V1 + 2V2 + 4V3 + 8V4)/16 với RF = R = 10k và Vref = 5V, S4 (V4 - gần IC nhất) là bit nặng nhất (-2,5 V), còn S1 (V1 - xa IC nhất) là bit nhẹ nhất (-0,3125 V). Bảng dưới xếp cột theo thứ tự trọng số chuẩn từ nặng đến nhẹ: S4 S3 S2 S1 (nhị phân 0 đến 15) để mỗi bước tăng đều -0,3125 V.",
+  "switchTable": [
+    {
+      "action": "S4 S3 S2 S1 = 0 0 0 0 (giá trị 0 - tất cả về GND)",
+      "result": "Vo = 0,0000 V",
+      "why": "Không có nhánh nào cấp +5V, dòng tổng qua RF bằng 0."
+    },
+    {
+      "action": "S4 S3 S2 S1 = 0 0 0 1 (giá trị 1 - chỉ bật S1 xa IC nhất)",
+      "result": "Vo = -0,3125 V (tức -5/16 V)",
+      "why": "S1 là bit nhẹ nhất (LSB): Vo = -(1 × 5) / 16 = -0,3125 V."
+    },
+    {
+      "action": "S4 S3 S2 S1 = 0 0 1 0 (giá trị 2 - chỉ bật S2)",
+      "result": "Vo = -0,6250 V",
+      "why": "S2 có trọng số 2: Vo = -(2 × 5) / 16 = -0,6250 V."
+    },
+    {
+      "action": "S4 S3 S2 S1 = 0 0 1 1 (giá trị 3 - bật S2, S1)",
+      "result": "Vo = -0,9375 V",
+      "why": "Tổng đóng góp S2 + S1: -(0,6250 + 0,3125) = -0,9375 V."
+    },
+    {
+      "action": "S4 S3 S2 S1 = 0 1 0 0 (giá trị 4 - chỉ bật S3)",
+      "result": "Vo = -1,2500 V",
+      "why": "S3 có trọng số 4: Vo = -(4 × 5) / 16 = -1,2500 V."
+    },
+    {
+      "action": "S4 S3 S2 S1 = 0 1 0 1 (giá trị 5 - bật S3, S1)",
+      "result": "Vo = -1,5625 V",
+      "why": "Tổng đóng góp S3 + S1: -(1,2500 + 0,3125) = -1,5625 V."
+    },
+    {
+      "action": "S4 S3 S2 S1 = 0 1 1 0 (giá trị 6 - bật S3, S2)",
+      "result": "Vo = -1,8750 V",
+      "why": "Tổng đóng góp S3 + S2: -(1,2500 + 0,6250) = -1,8750 V."
+    },
+    {
+      "action": "S4 S3 S2 S1 = 0 1 1 1 (giá trị 7 - bật S3, S2, S1)",
+      "result": "Vo = -2,1875 V",
+      "why": "7 bước lượng tử: 7 × (-0,3125 V) = -2,1875 V."
+    },
+    {
+      "action": "S4 S3 S2 S1 = 1 0 0 0 (giá trị 8 - chỉ bật S4 sát IC nhất)",
+      "result": "Vo = -2,5000 V",
+      "why": "S4 là bit nặng nhất (MSB, trọng số 8): Vo = -(8 × 5) / 16 = -2,5000 V."
+    },
+    {
+      "action": "S4 S3 S2 S1 = 1 0 0 1 (giá trị 9)",
+      "result": "Vo = -2,8125 V",
+      "why": "S4 + S1: -(2,5000 + 0,3125) = -2,8125 V."
+    },
+    {
+      "action": "S4 S3 S2 S1 = 1 0 1 0 (giá trị 10)",
+      "result": "Vo = -3,1250 V",
+      "why": "S4 + S2: -(2,5000 + 0,6250) = -3,1250 V."
+    },
+    {
+      "action": "S4 S3 S2 S1 = 1 0 1 1 (giá trị 11)",
+      "result": "Vo = -3,4375 V",
+      "why": "11 × (-0,3125 V) = -3,4375 V."
+    },
+    {
+      "action": "S4 S3 S2 S1 = 1 1 0 0 (giá trị 12)",
+      "result": "Vo = -3,7500 V",
+      "why": "S4 + S3: -(2,5000 + 1,2500) = -3,7500 V."
+    },
+    {
+      "action": "S4 S3 S2 S1 = 1 1 0 1 (giá trị 13)",
+      "result": "Vo = -4,0625 V",
+      "why": "13 × (-0,3125 V) = -4,0625 V."
+    },
+    {
+      "action": "S4 S3 S2 S1 = 1 1 1 0 (giá trị 14)",
+      "result": "Vo = -4,3750 V",
+      "why": "14 × (-0,3125 V) = -4,3750 V."
+    },
+    {
+      "action": "S4 S3 S2 S1 = 1 1 1 1 (giá trị 15 - bật cả 4 công tắc lên +5V)",
+      "result": "Vo = -4,6875 V (tức -15/16 × 5V)",
+      "why": "Tổng cả 4 nhánh: -(2,5 + 1,25 + 0,625 + 0,3125) = -4,6875 V (kém -5 V đúng 1 nấc -0,3125 V)."
+    }
+  ],
+  "qa": [
+    {
+      "q": "Mạch Bài 9.2 này dùng để làm gì và nó hơn mạch điện trở trọng số ở Bài 9.1 điểm nào?",
+      "a": "Dạ đây là mạch DAC 4-bit dùng mạng thang R-2R, đổi 4 bit nhị phân thành 16 mức điện áp âm từ 0 V đến -4,6875 V. Ưu điểm ăn đứt Bài 9.1 là dù mở rộng lên 8-bit hay 16-bit thì cả mạch vẫn chỉ cần đúng 2 giá trị điện trở là R và 2R, rất dễ chế tạo chính xác chứ không cần điện trở hàng Mega-Ohm."
+    },
+    {
+      "q": "Trong 4 công tắc của mạch này, công tắc nào nặng nhất (MSB), công tắc nào nhẹ nhất (LSB)? Có giống Bài 9.1 không?",
+      "a": "Dạ ngược hẳn thứ tự đánh số của Bài 9.1 ạ! Ở đây công tắc S4 (V4 - nằm sát chân số 2 của Op-amp nhất) là bit nặng nhất vì dòng của nó đi thẳng vào Op-amp, đóng góp -2,5 V; còn công tắc S1 (V1 - nằm xa Op-amp nhất, sát nhánh chốt đất) là bit nhẹ nhất vì dòng bị chia đôi qua 4 bậc thang, chỉ đóng góp -0,3125 V."
+    },
+    {
+      "q": "Nhánh điện trở 2R nằm ngang nối xuống đất ở tít đầu bên trái dùng để làm gì? Nếu em quên không lắp nó thì sao?",
+      "a": "Dạ đó là điện trở chốt cuối thang, giúp nút đầu tiên có hai nhánh 2R mắc song song (20k // 20k = 10k = R) để mồi đúng quy luật chia đôi dòng điện cho toàn bộ các bậc thang phía sau. Nếu quên lắp nó, trở kháng đầu thang bị hở nên các bit thấp như S1, S2 bị vọt áp sai tỉ lệ, các bước nhảy không còn cách đều 0,3125 V nữa."
+    },
+    {
+      "q": "Tại sao khi em bật hết cả 4 công tắc lên 1 (1111) mà điện áp ra chỉ đạt -4,6875 V chứ không tròn -5 V?",
+      "a": "Dạ vì 4 bit nhị phân có 16 trạng thái tính từ 0 đến 15, nên mức lớn nhất 1111 chỉ ứng với 15 phần trên tổng số 16 phần của Vref. Lấy -(15/16) × 5 V sẽ ra đúng -4,6875 V, tức là luôn hụt so với -5 V đúng 1 bước nhảy (-0,3125 V) ạ."
+    },
+    {
+      "q": "Tại sao đề phát đúng 14 con điện trở 10 kΩ là vừa khít không dư con nào?",
+      "a": "Dạ vì mạch có 5 nhánh giá trị 2R = 20 kΩ (gồm 4 nhánh dọc dưới 4 công tắc và 1 nhánh chốt đất đầu trái), mỗi nhánh 20 kΩ ghép nối tiếp từ 2 con 10 kΩ là tốn 10 con. Cộng thêm 3 bậc thang nằm ngang R = 10 kΩ (3 con) và 1 con điện trở hồi tiếp RF = 10 kΩ nữa là tròn đúng 14 con ạ."
+    },
+    {
+      "q": "Ở mạch này nếu một công tắc bị tuột chân nối GND (khi gạt về 0 thì đầu điện trở bị để hở lơ lửng), mạch có chạy đúng cho các công tắc khác không?",
+      "a": "Dạ sai luôn cả các công tắc khác đang bật ạ! Khác với Bài 9.1, mạng thang R-2R bắt buộc nhánh nào ở mức 0 phải nối thật xuống 0V để giữ trở kháng tương đương tại nút đó bằng R; nếu để hở nhánh đó thì dòng điện từ các nút khác truyền qua bị chia sai tỉ lệ ngay."
+    },
+    {
+      "q": "Nếu thầy muốn giữ nguyên mạng thang nhưng cho điện áp đầu ra ở 1111 tăng gấp đôi lên -9,375 V thì em sửa chỗ nào nhanh nhất?",
+      "a": "Dạ em chỉ cần mắc nối tiếp thêm 1 con điện trở 10 kΩ vào nhánh hồi tiếp RF để tăng RF từ 10 kΩ lên 20 kΩ, không cần đụng vào bất kỳ dây nào của thang R-2R. Vì công thức có hệ số RF/R nên khi RF gấp đôi thì toàn bộ 16 mức áp đều nhân đôi và -9,375 V vẫn chưa chạm ngưỡng bão hòa của nguồn -15V."
+    },
+    {
+      "q": "Lắp xong em đo thử thấy chỉ bật S4 (gần IC nhất) thì ra đúng -2,5 V, nhưng tắt S4 bật S3 thì lại sai hẳn không ra -1,25 V, em tìm lỗi ở đâu?",
+      "a": "Dạ vì S4 ra đúng -2,5 V nên IC LM741, nguồn ±15V và điện trở RF chắc chắn đã đúng hoàn toàn. Lỗi chắc chắn nằm từ điện trở ngang R nối giữa Nút 3 với Nút 4 trở về phía bên trái: em sẽ kiểm tra xem các cặp 10k nối tiếp làm 20k có bị cắm nhầm chung 1 hàng lỗ trên bo mạch hay quên nhánh 2R chốt đất đầu trái không."
+    },
+    {
+      "q": "Muốn mở rộng mạch này từ DAC 4-bit lên DAC 5-bit thì em cần thêm mấy linh kiện và gắn vào đâu?",
+      "a": "Dạ rất gọn: em chỉ cần thêm 1 công tắc 3 chân và thêm 3 con điện trở 10 kΩ (1 con làm bậc ngang R = 10 kΩ và 2 con nối tiếp làm nhánh dọc 2R = 20 kΩ). Em mở rộng nối thêm 1 mắt thang R-2R nữa vào đầu thang để giữ nguyên cấu trúc đối xứng, khi đó bước nhảy sẽ mịn hơn một nửa (còn -5/32 = -0,15625 V)."
+    }
+  ],
+  "docs": [
+    {
+      "label": "Đề thi gốc Bài 9.2 (De_thi_cuoi_ky_IT2140.pdf - Trang 2)",
+      "url": "De_thi_cuoi_ky_IT2140.pdf#page=2"
+    },
+    {
+      "label": "Tài liệu đầy đủ + Bảng đấu chân Bài 9.2 (TaiLieu.pdf - Trang 19)",
+      "url": "TaiLieu.pdf#page=19"
+    },
+    {
+      "label": "Tài liệu rút gọn có ảnh Tinkercad Bài 9.2 (TL2.pdf - Trang 15)",
+      "url": "TL2.pdf#page=15"
+    },
+    {
+      "label": "File Word gốc (Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx)",
+      "url": "Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx"
+    }
+  ]
+}
