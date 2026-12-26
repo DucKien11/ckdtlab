@@ -1,5 +1,5 @@
-const STATIC_CACHE = "ckdtlab-static-v3";
-const RUNTIME_CACHE = "ckdtlab-runtime-v3";
+const STATIC_CACHE = "ckdtlab-static-v4";
+const RUNTIME_CACHE = "ckdtlab-runtime-v4";
 
 const PRECACHE_ASSETS = [
   "./",
@@ -85,10 +85,9 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  if (url.hostname === "api.github.com") return;
+  if (url.hostname === "api.github.com" || url.hostname.endsWith(".workers.dev")) return;
   if (url.origin !== self.location.origin) return;
 
-  // Ảnh lưu trực tiếp cục bộ trên trình duyệt (images/local-...) lấy thẳng từ RUNTIME_CACHE
   if (url.pathname.includes("/images/local-")) {
     event.respondWith(
       caches.match(req, { ignoreSearch: true }).then((cached) => cached || new Response("", { status: 404 }))
