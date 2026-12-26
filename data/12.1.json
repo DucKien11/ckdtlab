@@ -1,0 +1,147 @@
+{
+  "id": "12.1",
+  "title": "Bài 12.1. Bộ cộng-trừ 4-bit",
+  "shortTitle": "Bộ cộng-trừ 4-bit",
+  "summary": "Mạch này vừa cộng (A + B) vừa trừ (A - B) hai số nhị phân 4-bit chỉ bằng một công tắc điều khiển Add̄/Sub: gạt 0 là cộng, gạt 1 là trừ (bằng cách đảo B thành B̄ rồi cộng thêm 1 vào chân Cin để tạo số bù 2). LƯU Ý SỐNG CÒN: IC 74LS83 có chân nguồn nằm ở giữa (VCC chân 5, GND chân 12), và mạch cần 9 đầu vào nhưng đề chỉ phát 6 công tắc nên phải nối cứng một vài bit!",
+  "components": [
+    {
+      "name": "IC 74LS04 (6 cổng NOT - dùng 4 cổng)",
+      "role": "Đảo ngược cả 4 bit của số B (B3 B2 B1 B0) thành B̄3 B̄2 B̄1 B̄0 (gọi là số bù 1) để chuẩn bị sẵn cho phép trừ.",
+      "why": "Muốn tính phép trừ A - B bằng bộ cộng, ta phải lấy A cộng với số bù 2 của B (bằng B đảo cộng thêm 1). Con 74LS04 lo phần việc đảo từng bit 0 ↔ 1 của B.",
+      "pins": [
+        "Nguồn & Đất: Chân 14 nối +5V (VCC), Chân 7 nối đất 0V (GND).",
+        "4 cổng đảo cho 4 bit B: Chân 1 nhận B0 → ra chân 2 (B̄0); Chân 3 nhận B1 → ra chân 4 (B̄1); Chân 5 nhận B2 → ra chân 6 (B̄2); Chân 9 nhận B3 → ra chân 8 (B̄3)."
+      ]
+    },
+    {
+      "name": "IC 74LS157 (Tích hợp 4 bộ chọn kênh MUX 2-1, vỏ 16 chân)",
+      "role": "Quyết định đưa số B giữ nguyên (khi Add̄/Sub = 0) hay đưa số đảo B̄ (khi Add̄/Sub = 1) sang bộ cộng.",
+      "why": "Bên trong vỏ 16 chân chứa sẵn 4 bộ MUX 2-1 dùng chung 1 chân điều khiển (chân 1): chân 1 ở mức 0 thì chọn cả 4 chân nhóm A (nối B gốc), chân 1 ở mức 1 thì chuyển sang chọn cả 4 chân nhóm B (nối B̄).",
+      "pins": [
+        "Nguồn & Đất: Chân 16 nối +5V (VCC), Chân 8 nối 0V (GND).",
+        "CHÂN 15 (Ḡ - cho phép IC chạy) — CỰC HAY QUÊN: BẮT BUỘC nối thẳng chân 15 xuống 0V (GND)! Để hở chân 15 là IC khóa chết cả 4 đầu ra về 0!",
+        "Chân 1 (SELECT): Nối vào công tắc Add̄/Sub (0 = Cộng, 1 = Trừ) — nhớ nối dây này sang cả chân Cin của bộ cộng nữa!",
+        "4 cặp vào & 4 chân ra: Bit 0 (2=B0, 3=B̄0 → ra chân 4); Bit 1 (5=B1, 6=B̄1 → ra chân 7); Bit 2 (11=B2, 10=B̄2 → ra chân 9); Bit 3 (14=B3, 13=B̄3 → ra chân 12). Chú ý bên phải IC chân 11 mới là 3A còn chân 10 là 3B!"
+      ]
+    },
+    {
+      "name": "IC 74LS83 hoặc 74LS283 (Bộ cộng đầy đủ 4-bit, vỏ 16 chân — ĐỌC KỸ LƯNG IC!)",
+      "role": "Cộng số 4-bit A với đầu ra 4-bit từ MUX kèm theo bit nhớ vào Cin để xuất ra kết quả 4-bit S3 S2 S1 S0.",
+      "why": "IC tích hợp sẵn 4 bộ cộng đầy đủ 1-bit nối nhớ bên trong. Khi trừ (Add̄/Sub = 1), chân Cin nhận mức 1 chính là bước '+1' cuối cùng để biến (A + B̄) thành (A + B̄ + 1 = A - B).",
+      "pins": [
+        "CẢNH BÁO CHÂN NGUỒN DỊ CỦA 74LS83: Nếu lưng IC in 74LS83 thì VCC (+5V) ở CHÂN 5, GND (0V) ở CHÂN 12 (nằm giữa thân IC!). Ngược lại nếu phát 74LS283 thì VCC ở CHÂN 16, GND ở CHÂN 8. Cắm nhầm cháy IC ngay! (Datasheet đánh số bit 1..4 tương ứng bit 0..3 của đề: 1 là LSB nhẹ nhất, 4 là MSB nặng nhất).",
+        "Sơ đồ chân nếu là 74LS83 (nguồn 5 / 12): Cin = chân 13 (nối chung vào công tắc Add̄/Sub); A0..A3 = chân 10, 8, 3, 1; Đầu vào B từ MUX (chân 4, 7, 9, 12 của 157) → nối vào B1..B4 = chân 11, 7, 4, 16; Kết quả ra S0..S3 = chân 9, 6, 2, 15 (chân 14 là Cout bỏ trống theo đề).",
+        "Sơ đồ chân nếu là 74LS283 (nguồn 16 / 8): Cin = chân 7 (nối vào Add̄/Sub); A0..A3 = chân 5, 3, 14, 12; Đầu vào B từ MUX → nối vào chân 6, 2, 15, 11; Kết quả ra S0..S3 = chân 4, 1, 13, 10 (chân 9 là Cout bỏ trống)."
+      ]
+    },
+    {
+      "name": "6 công tắc (cho 9 đầu vào!), 4 LED kết quả + Trở 330 Ω (& IC 74LS86 dự phòng)",
+      "role": "Nhập hai số A, B, chọn phép Cộng/Trừ và hiển thị 4 bit kết quả S3 S2 S1 S0 lên 4 đèn LED.",
+      "why": "Mạch có tổng cộng 9 đầu vào (4 bit A + 4 bit B + 1 chân Add̄/Sub) nhưng đề chỉ phát có 6 công tắc! Giải pháp nhanh gọn nhất trên bo mạch là dùng công tắc cho các bit quan trọng, còn các bit cao nối cứng bằng dây cắm (jumper) vào GND hoặc +5V.",
+      "pins": [
+        "Gợi ý chia 6 công tắc cực tiện khi thi: Dùng 1 công tắc cho Add̄/Sub (bắt buộc phải gạt qua lại Cộng/Trừ); 3 công tắc cho 3 bit thấp của A (A2, A1, A0) và nối cứng A3 = 0V (nhập được A từ 0 đến 7); 2 công tắc cho 2 bit thấp của B (B1, B0) và nối cứng B3 = B2 = 0V (nhập được B từ 0 đến 3). Khi thầy muốn thử số lớn hơn chỉ cần rút dây nối cứng A3, B2, B3 cắm sang hàng +5V mất 2 giây!",
+        "4 đèn LED kết quả: Xếp từ trái sang phải theo đúng thứ tự đọc nhị phân S3 (hàng 8) – S2 (hàng 4) – S1 (hàng 2) – S0 (hàng 1), mỗi LED nối tiếp 1 trở 330 Ω xuống GND.",
+        "Ghi chú IC 74LS86 trong hộp linh kiện: Hình 1 không dùng tới 74LS86 (không cần cắm); chỉ dùng nếu thầy hỏi cách rút gọn thay cả 74LS04 + 74LS157 bằng 1 con 74LS86."
+      ]
+    }
+  ],
+  "howItWorks": [
+    "Bước 1 (Đưa thẳng A và chuẩn bị hai bản của B): Bốn bit số A đi thẳng vào cửa A của bộ cộng 74LS83. Trong khi đó 4 bit số B tách làm đôi: bản gốc B chờ ở cửa 0 (nhóm A) của MUX 74LS157, còn bản đảo B̄ (sau khi đi qua 74LS04) chờ sẵn ở cửa 1 (nhóm B) của 74LS157.",
+    "Bước 2 (Một công tắc Add̄/Sub điều khiển hai nơi cùng lúc): Sợi dây từ công tắc Add̄/Sub vừa nối vào chân 1 (Select) của 74LS157, vừa nối thẳng vào chân nhớ đầu vào Cin của bộ cộng 74LS83.",
+    "Bước 3 (Khi gạt Add̄/Sub = 0 → Chế độ Cộng): Chân 1 = 0 nên 74LS157 cho B gốc đi sang bộ cộng, đồng thời Cin = 0. Bộ cộng 74LS83 tính A + B + 0 = A + B rồi xuất ra 4 đèn S3 S2 S1 S0.",
+    "Bước 4 (Khi gạt Add̄/Sub = 1 → Chế độ Trừ bù 2): Chân 1 = 1 nên 74LS157 gạt sang chọn bản đảo B̄ đưa vào bộ cộng, đồng thời chính dây đó cấp Cin = 1. Bộ cộng tính A + B̄ + 1 (tức A cộng với số bù 2 của B = A - B). Theo đề bài ta bỏ qua chân nhớ cuối Cout, 4 đèn S3 S2 S1 S0 hiện đúng hiệu A - B!"
+  ],
+  "switchTableNote": "Xếp 4 đèn đầu ra từ trái sang phải là S3 S2 S1 S0 (trọng số 8 - 4 - 2 - 1). Đề bài quy ước không quan tâm tới bit nhớ tràn Cout ở chân 14 (74LS83).",
+  "switchTable": [
+    {
+      "action": "Add̄/Sub = 0 (Cộng) | Đặt A = 0101 (5), B = 0011 (3)",
+      "result": "S3 S2 S1 S0 = 1000 (số 8: đèn S3 sáng, 3 đèn kia tắt).",
+      "why": "Add̄/Sub = 0 chọn B gốc = 0011 và Cin = 0. Bộ cộng tính 5 + 3 + 0 = 8 (1000)."
+    },
+    {
+      "action": "Add̄/Sub = 0 (Cộng) | Đặt A = 0110 (6), B = 0011 (3)",
+      "result": "S3 S2 S1 S0 = 1001 (số 9: đèn S3 và S0 sáng).",
+      "why": "6 + 3 + 0 = 9 (1001) — tổ hợp rất đẹp để lát ghép sang LED 7 thanh ở Bài 12.2."
+    },
+    {
+      "action": "Add̄/Sub = 0 (Cộng tràn 4-bit) | Đặt A = 1010 (10), B = 1001 (9)",
+      "result": "S3 S2 S1 S0 = 0011 (số 3: đèn S1 và S0 sáng).",
+      "why": "10 + 9 = 19 (nhị phân 5-bit là 10011). Vì bỏ qua bit thứ 5 (Cout = 1, trị giá 16) nên 4 LED còn lại hiện 19 - 16 = 3 (0011)."
+    },
+    {
+      "action": "Add̄/Sub = 1 (Trừ, A > B) | Đặt A = 0111 (7), B = 0011 (3)",
+      "result": "S3 S2 S1 S0 = 0100 (số 4: chỉ đèn S2 sáng).",
+      "why": "B = 0011 qua 74LS04 đảo thành B̄ = 1100; MUX đưa 1100 vào cộng với A (0111) và Cin (1): 0111 + 1100 + 1 = (1)0100. Bỏ bit nhớ (1) đầu, 4 đèn ra đúng 0100 = 4."
+    },
+    {
+      "action": "Add̄/Sub = 1 (Trừ hai số bằng nhau) | Đặt A = 0101 (5), B = 0101 (5)",
+      "result": "S3 S2 S1 S0 = 0000 (số 0: cả 4 đèn đều tắt).",
+      "why": "B̄ = 1010; 0101 + 1010 + 1 = (1)0000. Bỏ bit tràn đầu ra đúng 0000."
+    },
+    {
+      "action": "Add̄/Sub = 1 (Trừ ra số âm, A < B) | Đặt A = 0011 (3), B = 0101 (5)",
+      "result": "S3 S2 S1 S0 = 1110 (đèn S3, S2, S1 sáng; S0 tắt — đây là mã bù 2 của -2).",
+      "why": "B̄ = 1010; bộ cộng tính 0011 + 1010 + 1 = 1110. Trong hệ nhị phân có dấu bù 2 (4-bit), 1110 biểu diễn chính xác số âm -2 (vì -8 + 4 + 2 + 0 = -2)."
+    }
+  ],
+  "qa": [
+    {
+      "q": "Tại sao mạch này chỉ có mỗi con IC cộng 74LS83 mà lại làm được cả phép trừ A - B?",
+      "a": "Dạ mạch dùng nguyên lý trừ bằng số bù 2 giống như trong CPU máy tính: thay vì làm mạch trừ riêng, ta lấy A cộng với số bù 2 của B (bằng B đảo hết các bit rồi cộng thêm 1). Khi gạt công tắc Add̄/Sub lên 1, con 74LS157 chọn bản đảo B̄ (từ 74LS04) đưa vào bộ cộng, đồng thời chính dây mức 1 đó cấp vào chân Cin để cộng thêm 1, tạo thành A + B̄ + 1 = A - B ạ."
+    },
+    {
+      "q": "Tại sao chữ Add̄/Sub trên sơ đồ lại có dấu gạch ngang trên đầu chữ Add, và một công tắc đó phải nối đi những đâu?",
+      "a": "Dạ gạch ngang trên chữ Add nghĩa là phép Cộng tích cực ở mức 0 (gạt về 0V là Cộng), còn chữ Sub không có gạch nghĩa là phép Trừ tích cực ở mức 1 (gạt lên +5V là Trừ). Sợi dây từ công tắc này bắt buộc phải chia đôi nối vào cả 2 chỗ: chân số 1 (chân chọn kênh) của IC 74LS157 và chân Cin (chân 13 của 74LS83 hoặc chân 7 của 74LS283)."
+    },
+    {
+      "q": "Nếu em nối công tắc Add̄/Sub vào chân 1 của 74LS157 rồi nhưng lại quên không nối sang chân Cin của bộ cộng (để Cin = 0) thì kết quả sai thế nào?",
+      "a": "Dạ lúc đó chế độ Cộng (Add̄/Sub = 0) vẫn đúng nguyên, nhưng chế độ Trừ (Add̄/Sub = 1) sẽ luôn bị hụt mất đúng 1 đơn vị! Ví dụ 7 - 3 đáng lẽ ra 4 thì mạch chỉ hiện 3, vì nó mới chỉ cộng A với số bù 1 (A + B̄) chứ thiếu mất bước cộng thêm 1 từ Cin để thành số bù 2."
+    },
+    {
+      "q": "Mạch này cần tất cả 9 đầu vào (4 bit A, 4 bit B và 1 chân Add̄/Sub) nhưng thầy chỉ phát 6 cái công tắc, em xử lý thế nào trên bo mạch?",
+      "a": "Dạ em ưu tiên gắn 1 công tắc cho chân Add̄/Sub để gạt Cộng/Trừ, 3 công tắc cho 3 bit thấp A2, A1, A0 và 2 công tắc cho 2 bit thấp B1, B0. Ba bit cao còn lại (A3, B3, B2) em cắm dây nối cứng trực tiếp xuống thanh GND (coi bằng 0) hoặc cắm sang thanh +5V (coi bằng 1) tùy phép tính cần thử, vừa đủ 6 công tắc mà không để chân nào bị thả nổi."
+    },
+    {
+      "q": "Con IC 74LS83 và con 74LS283 có gì khác nhau cực kỳ nguy hiểm mà trước khi bật nguồn bắt buộc phải nhìn kỹ?",
+      "a": "Dạ hai con làm cùng một việc nhưng sơ đồ chân vật lý ngược nhau hoàn toàn, đặc biệt là chân cấp nguồn! Con 74LS83 đời cũ có chân nguồn nằm tít ở giữa thân IC là VCC (+5V) chân 5 và GND chân 12; còn con 74LS283 đời mới lại để nguồn ở hai góc chuẩn là VCC chân 16 và GND chân 8, nên nếu nhìn nhầm mã mà cắm điện là cháy IC ngay."
+    },
+    {
+      "q": "Chân số 15 (ký hiệu Ḡ hoặc Strobe) của IC 74LS157 dùng để làm gì? Nếu em bỏ trống không nối chân 15 vào đâu thì sao?",
+      "a": "Dạ chân 15 là chân cho phép (Enable) toàn bộ con 74LS157 hoạt động và nó tích cực ở mức thấp (0V), nên bắt buộc phải nối chặt xuống GND. Nếu bỏ trống chân 15, IC họ 74LS tự hiểu chân đó ở mức 1 và khóa chết cả 4 đầu ra của MUX về 0 hết, khiến bộ cộng lúc nào cũng chỉ tính A + 0 (khi cộng) hoặc A + 1 (khi trừ) dù gạt B thế nào."
+    },
+    {
+      "q": "Nếu thầy đặt phép trừ số nhỏ trừ số lớn, ví dụ A = 3 (0011) trừ đi B = 5 (0101), thì 4 đèn LED hiện cái gì và giải thích kết quả đó sao?",
+      "a": "Dạ 4 đèn LED sẽ hiện 1110 (3 đèn trái sáng, đèn cuối tắt). Vì 5 đảo thành 1010, lấy 0011 + 1010 + 1 = 1110 (không có bit nhớ tràn ra ngoài). Trong hệ nhị phân bù 2 4-bit, bit đầu tiên bằng 1 báo hiệu đây là số âm, và lấy bù 2 ngược lại của 1110 (đảo thành 0001 rồi cộng 1 ra 0010 = 2) thì 1110 chính là số -2, hoàn toàn đúng với 3 - 5 = -2 ạ."
+    },
+    {
+      "q": "Trong danh sách linh kiện thầy có phát kèm 1 con IC 74LS86 (4 cổng XOR), em có biết dùng nó để bỏ bớt IC trong mạch này không?",
+      "a": "Dạ có ạ! Một con 74LS86 chứa 4 cổng XOR có thể thay thế gọn luôn cho cả hai con 74LS04 và 74LS157. Em chỉ cần đưa mỗi bit Bi đi vào 1 cổng XOR cùng với dây Add̄/Sub: khi Add̄/Sub = 0 thì Bi ⊕ 0 = Bi (giữ nguyên để cộng), khi Add̄/Sub = 1 thì Bi ⊕ 1 = B̄i (tự động đảo bit để trừ), giảm từ 3 IC xuống chỉ còn 2 IC rất gọn dây."
+    },
+    {
+      "q": "Lắp xong xuôi mà bật nguồn thấy kết quả cộng trừ ra số nhảy lung tung không đúng toán học, em kiểm tra theo thứ tự nào?",
+      "a": "Dạ đầu tiên em kiểm tra chân 15 của 74LS157 đã nối xuống GND chưa và đo đầu ra chân 4, 7, 9, 12 của 74LS157 xem khi gạt Add̄/Sub = 0 có ra đúng B và gạt = 1 có đảo sạch thành B̄ không. Nếu 74LS157 đúng rồi thì lỗi chắc chắn do cắm nhầm thứ tự bit trên 74LS83/283 (vì chân A1..A4, B1..B4 và S1..S4 của nó xếp xen kẽ lộn xộn chứ không nằm liền nhau), em thử cộng từng bit đơn 1+0, 2+0, 4+0, 8+0 là bắt ra ngay dây nào cắm chéo."
+    },
+    {
+      "q": "Muốn mở rộng mạch này thành bộ cộng-trừ 8-bit thì ghép thêm thế nào?",
+      "a": "Dạ em lắp hai cụm mạch cộng-trừ 4-bit giống nhau: cụm thấp xử lý 4 bit cuối (bit 0 đến bit 3) vẫn nối chân Cin vào dây Add̄/Sub như cũ; còn cụm cao xử lý 4 bit đầu (bit 4 đến bit 7) thì chân Cin của nó nối trực tiếp từ chân nhớ ra Cout (chân 14 của 74LS83 thấp) truyền sang, còn dây chọn MUX của cả 2 cụm đều nối chung vào 1 công tắc Add̄/Sub."
+    }
+  ],
+  "docs": [
+    {
+      "label": "Đề thi gốc Bài 12.1 (De_thi_cuoi_ky_IT2140.pdf - Trang 6)",
+      "url": "De_thi_cuoi_ky_IT2140.pdf#page=6"
+    },
+    {
+      "label": "Tài liệu đầy đủ + Bảng đấu chân 74LS83 & 74LS283 Bài 12.1 (TaiLieu.pdf - Trang 63)",
+      "url": "TaiLieu.pdf#page=63"
+    },
+    {
+      "label": "Tài liệu rút gọn Bài 12.1 (TL2.pdf - Trang 46)",
+      "url": "TL2.pdf#page=46"
+    },
+    {
+      "label": "File Word gốc (Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx)",
+      "url": "Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx"
+    }
+  ]
+}
