@@ -1,0 +1,128 @@
+{
+  "id": "13.1",
+  "title": "Bài 13.1. Flip-flop loại D",
+  "shortTitle": "Flip-flop loại D",
+  "summary": "Mạch này là phần tử nhớ 1-bit loại D (Data - dữ liệu) ghép từ 4 cổng NAND và 1 cổng NOT: khi bấm nút Clock = 1 thì đầu ra Q chép theo dữ liệu D, khi nhả nút Clock = 0 thì Q khóa chặt và nhớ mãi giá trị đó dù gạt D thế nào. ĐIỂM DỄ BẪY TRONG ĐỀ: Sơ đồ Hình 1 thực chất là mạch chốt nhạy mức (cho Q chạy theo D suốt lúc giữ Clock = 1) và không có chân S̄, R̄ — hơi khác với bảng thật vẽ kiểu sườn lên 0→1 bên dưới!",
+  "components": [
+    {
+      "name": "IC 74LS04 (6 cổng NOT - chỉ dùng 1 cổng)",
+      "role": "Tạo tín hiệu ngược D̄ từ công tắc dữ liệu D để chia thành hai đường ngược nhau đi vào hai cửa trên và dưới.",
+      "why": "Nhờ một bên nhận D, một bên nhận D̄ luôn trái dấu nhau, tầng nhớ phía sau không bao giờ bị ép cả đặt lẫn xóa cùng lúc (tránh hoàn toàn trạng thái lỗi làm cả 2 đèn Q và Q̄ cùng sáng).",
+      "pins": [
+        "Nguồn & Đất: Chân 14 nối +5V (VCC), Chân 7 nối đất 0V (GND).",
+        "Cổng đảo 1: Chân 1 nối vào công tắc D → Chân 2 xuất ra D̄ (nối sang chân 5 của IC 74LS00)."
+      ]
+    },
+    {
+      "name": "IC 74LS00 (4 cổng NAND 2 đầu vào - dùng vừa khít cả 4 cổng trong 1 con IC!)",
+      "role": "Hai cổng NAND đầu làm 'cánh cửa gác cổng' theo nút Clock; hai cổng NAND sau bắt chéo nhau làm 'ổ khóa nhớ' giữ hai đầu ra Q và Q̄.",
+      "why": "Cổng NAND (đảo của phép nhân) có tính chất: hễ có 1 chân bằng 0 là đầu ra chắc chắn bằng 1. Khi nhả nút Clock = 0, hai cổng đầu đều xuất ra 1 làm hai cổng bắt chéo phía sau tự nuôi giữ nguyên trạng thái cũ không đổi.",
+      "pins": [
+        "Nguồn & Đất: Chân 14 nối +5V (VCC), Chân 7 nối 0V (GND).",
+        "Tầng cửa vào (2 cổng hàng dưới): Cổng NAND 1 (chân 1 nối vào D, chân 2 nối vào Clock → ra chân 3); Cổng NAND 2 (chân 4 nối chung vào Clock, chân 5 nối vào D̄ từ chân 2 của 74LS04 → ra chân 6).",
+        "Tầng ổ khóa nhớ bắt chéo (2 cổng hàng trên — NHỚ CHÂN 8 VÀ 11 LÀ ĐẦU RA!): Cổng NAND 3 (chân 9 nối từ chân 3, chân 10 nối chéo từ chân 11 → ĐẦU RA Q Ở CHÂN 8); Cổng NAND 4 (chân 13 nối từ chân 6, chân 12 nối chéo từ chân 8 → ĐẦU RA Q̄ Ở CHÂN 11).",
+        "Hai sợi dây bắt chéo sống còn: Phải có dây nối Chân 8 ↔ Chân 12 và dây nối Chân 11 ↔ Chân 10 thì mạch mới nhớ được!"
+      ]
+    },
+    {
+      "name": "1 công tắc gạt (cho D), 1 nút bấm (cho Clock) & 2 đèn LED + 2 trở 330 Ω (cho Q và Q̄)",
+      "role": "Gạt chọn dữ liệu D (0 hoặc 1), bấm cấp xung Clock để nạp vào bộ nhớ, và nhìn 2 đèn LED để biết mạch đang nhớ số 1 hay số 0.",
+      "why": "Trong hoạt động chuẩn, hai đèn Q và Q̄ luôn sáng ngược nhau (Q sáng thì Q̄ tắt và ngược lại). Nút bấm Clock BẮT BUỘC phải về được 0V khi nhả tay ra; nếu để chân Clock bị hở lúc nhả nút thì IC 74LS tự hiểu Clock = 1 mãi làm mất khả năng nhớ!",
+      "pins": [
+        "Công tắc gạt D (3 chân): Chân giữa nối vào chân 1 (74LS04) & chân 1 (74LS00); hai chân bìa nối +5V và GND.",
+        "Nút bấm Clock (CỰC QUAN TRỌNG): Nếu dùng công tắc gạt 3 chân làm Clock thì nối giống D. Nếu dùng nút bấm 2 chân nối lên +5V thì PHẢI mắc kèm 1 điện trở kéo xuống GND ở chân Clock (chân 2 & 4 của 74LS00) để lúc thả tay ra chân Clock tụt chắc chắn về 0V!",
+        "Hai đèn LED đầu ra: Chân 8 (74LS00) → qua trở 330 Ω → LED Q → GND; Chân 11 (74LS00) → qua trở 330 Ω → LED Q̄ → GND. (Con IC 74LS08 phát kèm trong hộp là đồ dùng cho Bài 13.2, bài này không dùng tới)."
+      ]
+    }
+  ],
+  "howItWorks": [
+    "Bước 1 (Nhấn giữ nút Clock = 1 → Cánh cửa mở): Khi nhấn nút đưa Clock lên +5V, cổng NAND 1 nhận (D, 1) nên xuất ra D̄; cổng NAND 2 nhận (D̄, 1) nên xuất ra D.",
+    "Bước 2 (Ép ổ khóa nhớ chép theo D): Nếu D đang gạt ở 1 thì chân 3 xuất mức 0 vào NAND 3, ép ngay đầu ra Q (chân 8) sáng lên 1 và kéo Q̄ (chân 11) tắt về 0. Ngược lại nếu D = 0 thì chân 6 xuất mức 0 vào NAND 4, ép Q̄ sáng lên 1 và kéo Q tắt về 0. LƯU Ý: Vì Hình 1 là mạch chốt nhạy mức cao, nếu bạn cứ giữ lì nút Clock = 1 rồi gạt công tắc D qua lại thì đèn Q sẽ chạy theo D ngay lập tức!",
+    "Bước 3 (Thả nút Clock về 0 → Đóng cửa, khóa nhớ): Ngay khi nhả nút cho Clock về 0V, cả chân 3 và chân 6 đều bật lên mức 1 (+5V).",
+    "Bước 4 (Hai cổng bắt chéo tự giữ nhau): Nhận hai đầu vào bằng 1 từ phía trước, hai cổng NAND 3 và NAND 4 dùng chính hai sợi dây bắt chéo (8→12 và 11→10) tự khóa chặt trạng thái vừa lưu. Bây giờ bạn gạt công tắc D lên 1 hay xuống 0 bao nhiêu lần thì đèn Q và Q̄ vẫn đứng im không đổi!"
+  ],
+  "switchTableNote": "Bảng dưới mô tả chính xác hành vi thực tế của mạch Hình 1 trên bo mạch (chốt D nhạy mức cao), để bạn đối chiếu không bị bất ngờ so với ký hiệu 0→1 trong bảng lý thuyết của đề.",
+  "switchTable": [
+    {
+      "action": "Gạt D = 1 (+5V), nhấn nút Clock = 1",
+      "result": "Q = 1 (LED Q sáng, ~3,6V), Q̄ = 0 (LED Q̄ tắt, ~0,2V).",
+      "why": "Clock = 1 mở cửa nạp số 1 từ D vào chốt nhớ (trạng thái Đặt / Set)."
+    },
+    {
+      "action": "Nhả nút cho Clock = 0 (0V), rồi gạt thử D về 0 rồi lại lên 1",
+      "result": "Q vẫn giữ nguyên = 1 (LED Q vẫn sáng), Q̄ vẫn = 0 (LED Q̄ vẫn tắt).",
+      "why": "Clock = 0 khóa cả hai cổng NAND đầu vào ở mức 1, cô lập hoàn toàn D khỏi tầng nhớ (trạng thái Nhớ)."
+    },
+    {
+      "action": "Đặt D = 0 (0V), nhấn nút Clock = 1",
+      "result": "Q đổi về 0 (LED Q tắt), Q̄ đổi lên 1 (LED Q̄ sáng).",
+      "why": "Clock = 1 mở cửa nạp số 0 mới vào đè lên số 1 cũ (trạng thái Xóa / Reset)."
+    },
+    {
+      "action": "Nhả nút cho Clock = 0, rồi gạt thử D lên 1",
+      "result": "Q vẫn giữ nguyên = 0 (LED Q vẫn tắt), Q̄ vẫn = 1 (LED Q̄ vẫn sáng).",
+      "why": "Mạch đang khóa nhớ bit 0 vừa nạp, bỏ qua mọi thay đổi ở D."
+    },
+    {
+      "action": "[Điểm khác bảng đề] Đang nhấn GIỮ LÌ nút Clock = 1, tay kia gạt công tắc D qua lại 0 ↔ 1",
+      "result": "LED Q và Q̄ bật/tắt đổi theo công tắc D ngay lập tức trong suốt lúc giữ Clock = 1!",
+      "why": "Sơ đồ Hình 1 là mạch chốt nhạy mức (Gated D Latch) mở thông suốt lúc Clock = 1, chứ chưa phải loại chỉ bắt đúng khoảnh khắc sườn lên 0→1."
+    }
+  ],
+  "qa": [
+    {
+      "q": "Flip-flop D này dùng để làm gì, nó khác hoàn toàn với các mạch cộng hay mạch MUX ở những bài trước ở điểm nào?",
+      "a": "Dạ mạch này là phần tử nhớ 1-bit: dùng để cất giữ một chữ số nhị phân 0 hoặc 1. Các mạch cộng hay MUX trước đó là mạch tổ hợp (không có trí nhớ, đầu vào đổi là đầu ra đổi ngay), còn Flip-flop là mạch tuần tự có khả năng nhớ: khi Clock về 0 thì dù đầu vào D thay đổi thế nào đầu ra Q vẫn giữ nguyên giá trị cũ."
+    },
+    {
+      "q": "Thầy nhìn Hình 1 với cái Bảng thật ở ngay dưới trong tờ đề thấy có hai chỗ không khớp nhau, em chỉ ra được không?",
+      "a": "Dạ có hai chỗ không khớp ạ! Thứ nhất, sơ đồ Hình 1 chỉ có 4 cổng NAND + 1 cổng NOT nên thực chất là mạch chốt D nhạy mức cao (giữ Clock = 1 mà gạt D thì Q vẫn chạy theo D suốt), trong khi bảng thật lại ghi kí hiệu 0→1 của Flip-flop xúc phát sườn lên. Thứ hai, bảng thật và kí hiệu khối có vẽ thêm hai chân đặt/xóa trực tiếp S̄ và R̄, nhưng trên sơ đồ cổng Hình 1 thì chưa vẽ hai chân này."
+    },
+    {
+      "q": "Con IC 74LS04 (cổng NOT) ở đầu mạch có tác dụng gì? Nếu thầy rút bỏ nó ra và nối thẳng D vào cả chân 1 lẫn chân 5 của 74LS00 thì chuyện gì xảy ra?",
+      "a": "Dạ cổng NOT đảm bảo hai nhánh đi vào tầng nhớ luôn ngược dấu nhau (một bên D, một bên D̄) để triệt tiêu trạng thái cấm. Nếu bỏ cổng NOT mà nối thẳng D vào cả hai nhánh, khi em đặt D = 1 và nhấn Clock = 1 thì cả hai cổng NAND đầu cùng xuất ra 0, ép cả hai đèn LED Q và Q̄ cùng sáng rực lên 1 một lúc (rơi vào trạng thái cấm của chốt SR)!"
+    },
+    {
+      "q": "Hai sợi dây bắt chéo ở tầng sau (chân 8 sang 12, chân 11 sang 10) dùng để làm gì? Tuột mất 1 dây thì sao?",
+      "a": "Dạ hai dây bắt chéo hồi tiếp từ đầu ra cổng này quay về khóa đầu vào cổng kia chính là trái tim tạo nên khả năng 'nhớ' của mạch. Nếu tuột mất một trong hai dây bắt chéo đó thì vòng tự giữ bị đứt, vừa nhả nút Clock về 0 là đèn đầu ra nhảy sai ngay chứ không lưu giữ được bit dữ liệu vừa nạp nữa."
+    },
+    {
+      "q": "Tại sao có bạn lắp xong, chưa hề chạm tay vào nút bấm Clock mà cứ gạt công tắc D đến đâu là đèn Q đổi theo đến đó luôn?",
+      "a": "Dạ lỗi đó là do nút bấm Clock chỉ nối một đầu lên +5V mà quên không có đường nối hay điện trở kéo xuống GND lúc nhả nút ạ! Khi nhả nút ra, chân Clock (chân 2 và 4 của 74LS00) bị hở lơ lửng nên IC họ 74LS tự hiểu Clock lúc nào cũng bằng 1, thành ra cánh cửa nạp mở toang suốt ngày và mất chức năng khóa nhớ."
+    },
+    {
+      "q": "Nếu con IC 74LS04 trên bàn bị cháy hỏng mà thầy không phát con 74LS04 khác, chỉ còn con 74LS00 dự phòng (hoặc dùng ngay mạch đang có), em làm sao cho mạch vẫn chạy?",
+      "a": "Dạ em có tới 2 cách xử lý luôn mà không cần 74LS04! Cách 1 là lấy 1 cổng NAND của con 74LS00 thứ hai nối chập 2 chân đầu vào lại là biến thành cổng NOT y hệt 74LS04. Cách 2 còn gọn hơn là chỉ dùng đúng 1 con 74LS00: lấy luôn đầu ra chân 3 của cổng NAND 1 nối thẳng sang chân 5 của cổng NAND 2, mạch vẫn chạy chốt D chuẩn 100% mà chỉ tốn đúng 1 IC!"
+    },
+    {
+      "q": "Trong bảng thật của đề có hai cột S̄ và R̄: tại sao khi S̄ = 0 và R̄ = 0 người ta lại ghi chữ 'X (cấm)'?",
+      "a": "Dạ vì S̄ (Preset - ép Q lên 1) và R̄ (Clear - ép Q về 0) đều kích hoạt ở mức 0 (có gạch trên đầu). Nếu kéo cả hai chân xuống 0 cùng lúc nghĩa là vừa ra lệnh bắt Q lên 1 lại vừa ép Q̄ lên 1 (làm Q = Q̄ = 1, trái ngược quy luật hai đầu ra phải bù nhau), và khi nhả cả hai lên 1 cùng lúc thì mạch không biết giữ số nào nên rơi vào trạng thái bất định."
+    },
+    {
+      "q": "Lắp mạch xong, bật nguồn lên thấy cả hai đèn Q và Q̄ cùng sáng trưng hoặc cùng tắt tối dù bấm Clock thế nào, em kiểm tra gì trước?",
+      "a": "Dạ trong mạch Flip-flop chuẩn thì Q và Q̄ luôn phải một sáng một tắt, nên cả hai cùng sáng/cùng tắt chắc chắn là đấu sai tầng sau của 74LS00. Em kiểm tra ngay nguồn chân 14 (+5V), chân 7 (GND), và soi lại hàng chân trên (8 đến 13) của 74LS00 xem có cắm nhầm chân đầu ra (chân 8 và chân 11) thành chân đầu vào không."
+    },
+    {
+      "q": "Làm thế nào để nâng cấp mạch chốt D Hình 1 này thành Flip-flop D chỉ bắt đúng khoảnh khắc sườn xung (không bị chạy theo D lúc giữ Clock = 1) hoặc mở rộng thành thanh ghi nhớ 4-bit?",
+      "a": "Dạ để nó chỉ bắt ở sườn xung (kiểu Master-Slave), em ghép nối tiếp 2 mạch chốt D Hình 1 lại với nhau và cho xung Clock của tầng sau đi qua 1 cổng NOT (ngược pha với tầng trước): lúc giữ Clock = 1 tầng đầu mở nhận dữ liệu nhưng tầng sau khóa, vừa nhả Clock tầng đầu khóa lại thì tầng sau mới mở xuất ra Q. Còn muốn mở rộng thành thanh ghi nhớ 4-bit thì xếp 4 bộ D Flip-flop song song dùng chung 1 đường Clock ạ."
+    }
+  ],
+  "docs": [
+    {
+      "label": "Đề thi gốc Bài 13.1 (De_thi_cuoi_ky_IT2140.pdf - Trang 8)",
+      "url": "De_thi_cuoi_ky_IT2140.pdf#page=8"
+    },
+    {
+      "label": "Tài liệu đầy đủ + Bảng đấu chân Bài 13.1 (TaiLieu.pdf - Trang 85)",
+      "url": "TaiLieu.pdf#page=85"
+    },
+    {
+      "label": "Tài liệu rút gọn có ảnh Tinkercad Bài 13.1 (TL2.pdf - Trang 61)",
+      "url": "TL2.pdf#page=61"
+    },
+    {
+      "label": "File Word gốc (Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx)",
+      "url": "Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx"
+    }
+  ]
+}
