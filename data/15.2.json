@@ -1,0 +1,145 @@
+{
+  "id": "15.2",
+  "title": "Bài 15.2. Thanh ghi dịch 4-bit PISO",
+  "shortTitle": "Thanh ghi dịch 4-bit PISO",
+  "summary": "Mạch này là thanh ghi dịch 4-bit PISO (Parallel In – Serial Out: Vào song song – Ra nối tiếp): nạp cùng lúc cả 4 bit D0, D1, D2, D3 vào 4 ô nhớ rồi đẩy chúng đi ra lần lượt trên 1 sợi dây duy nhất Data out (Q3). BA ĐIỂM CỰC DỄ NHẦM: (1) Shift/Load̄ = 0 là NẠP, = 1 là DỊCH; (2) Lúc Nạp cũng BẮT BUỘC cần bấm 1 xung Clock thì dữ liệu mới vào; (3) Thứ tự bit chui ra ở Data out đi ngược từ cuối về đầu là D3 → D2 → D1 → D0!",
+  "components": [
+    {
+      "name": "IC 74LS157 (Tích hợp 4 bộ chọn kênh MUX 2-1, vỏ 16 chân)",
+      "role": "Đứng chắn ngay trước 4 cửa vào D của 4 bộ Flip-flop để bẻ ghi đường đi: gạt về 0 thì mở 4 cửa hông nạp D0..D3 vào cùng lúc, gạt lên 1 thì nối thông toa trước sang toa sau để dịch dây chuyền.",
+      "why": "Trên Hình 1 vẽ 4 hình thang nhỏ đánh số 0 và 1 trước mỗi Flip-flop — cả 4 hình thang đó nằm gọn hết trong 1 con IC 74LS157! Khi chân chọn (chân 1) bằng 0 thì cả 4 MUX chọn ngả 0 (nhóm A: nạp song song); khi chân 1 bằng 1 thì chọn ngả 1 (nhóm B: dịch nối tiếp).",
+      "pins": [
+        "Nguồn & Đất: Chân 16 nối +5V (VCC), Chân 8 nối đất 0V (GND).",
+        "CHÂN 15 (Ḡ - cho phép chạy) — QUÊN LÀ LIỆT CẢ MẠCH: BẮT BUỘC nối thẳng chân 15 xuống 0V (GND)!",
+        "Chân 1 (SELECT): Nối vào công tắc Shift/Load̄ (0V = Load nạp song song; +5V = Shift dịch nối tiếp).",
+        "Nhóm cửa 0 (Load - nối 4 công tắc D0..D3): Chân 2 nhận D0; Chân 5 nhận D1; Chân 11 nhận D2; Chân 14 nhận D3.",
+        "Nhóm cửa 1 (Shift - nối dây chuyền từ Q tầng trước): Chân 3 nhận Serial Data in; Chân 6 nối từ Q0 (chân 5 U1); Chân 10 nối từ Q1 (chân 9 U1); Chân 13 nối từ Q2 (chân 5 U2).",
+        "4 chân xuất sang 4 chân D của 74LS74: Chân 4 (1Y) → chân 2 U1; Chân 7 (2Y) → chân 12 U1; Chân 9 (3Y) → chân 2 U2; Chân 12 (4Y) → chân 12 U2."
+      ]
+    },
+    {
+      "name": "2 con IC 74LS74 (4 bộ Flip-flop D xúc phát sườn lên: U1 chứa FF0, FF1; U2 chứa FF2, FF3)",
+      "role": "Chứa 4 bit dữ liệu Q0, Q1, Q2, Q3 và cập nhật đồng loạt theo từng sườn lên của xung Clock.",
+      "why": "Vì dữ liệu nạp song song D0..D3 đi qua MUX chui vào chân D (chứ không đi vào chân bất đồng bộ Preset/Clear), nên lúc gạt sang chế độ Nạp (Shift/Load̄ = 0) các bit mới chỉ đứng chờ ở chân D, PHẢI CÓ 1 SƯỜN LÊN CLOCK thì cả 4 Flip-flop mới nuốt 4 bit đó vào Q0..Q3!",
+      "pins": [
+        "Nguồn & Đất (cả U1, U2): Chân 14 nối +5V (VCC), Chân 7 nối 0V (GND).",
+        "4 chân Preset (PRĒ): Chân 4 và Chân 10 của cả U1 lẫn U2 BẮT BUỘC nối cố định lên +5V.",
+        "Đường chung Clock: Nối chung Chân 3 (U1) + Chân 11 (U1) + Chân 3 (U2) + Chân 11 (U2) ra nút bấm / máy tạo xung.",
+        "Đường chung Clear (CL̄): Nối chung Chân 1 (U1) + Chân 13 (U1) + Chân 1 (U2) + Chân 13 (U2) ra công tắc Clear (0V = xóa sạch; +5V = chạy bình thường).",
+        "4 chân ra Q: Q0 (chân 5 U1), Q1 (chân 9 U1), Q2 (chân 5 U2) nối vòng lại nhóm B của 74LS157 như trên; riêng Q3 tại CHÂN 9 CỦA U2 chính là đầu ra nối tiếp Data out!"
+      ]
+    },
+    {
+      "name": "6 công tắc / nút bấm, Điện trở 330 Ω, Đồng hồ / LED (& 74LS247 + LED 7 thanh tùy chọn)",
+      "role": "Cài đặt dữ liệu D0..D3, chọn chế độ Shift/Load̄, phát nhịp Clock và quan sát chuỗi bit chui ra tại Data out (Q3).",
+      "why": "Mạch có 7 tín hiệu điều khiển (D0, D1, D2, D3, Serial Data in, Shift/Load̄, Clear) + 1 nút Clock trong khi đề phát 6 công tắc/nút bấm: ta nối cứng chân Clear lên +5V (khi cần xóa chỉ rút dây chạm nhẹ GND rồi cắm lại +5V) và nối cứng Serial Data in xuống 0V (GND), còn lại vừa đủ 4 công tắc cho D0..D3, 1 công tắc cho Shift/Load̄ và 1 nút bấm/máy phát xung cho Clock!",
+      "pins": [
+        "Quan sát đầu ra Data out (chân 9 của U2): Mắc qua trở 330 Ω ra 1 LED đơn (hoặc đo bằng đồng hồ DCV). Nếu thầy yêu cầu cắm thêm bộ 74LS247 + LED 7 thanh có trong hộp linh kiện để nhìn cả 4 bit Q3 Q2 Q1 Q0 bên trong thì nối Q0→chân 7, Q1→chân 1, Q2→chân 2, Q3→chân 6 của 74LS247 y như Bài 14.1. (IC 74LS08 trong hộp không cần dùng vì đã có 74LS157)."
+      ]
+    }
+  ],
+  "howItWorks": [
+    "Bước 1 (Xóa thanh ghi và chuẩn bị 4 bit song song): Chạm dây Clear xuống 0V để xóa Q0..Q3 về 0000 rồi cắm Clear cố định lên +5V. Đặt 4 công tắc dữ liệu song song D0, D1, D2, D3 theo mẫu cần gửi (ví dụ D0=1, D1=0, D2=1, D3=1).",
+    "Bước 2 (Nạp song song cả 4 bit trong 1 nhịp Clock): Gạt công tắc Shift/Load̄ về 0 (Load). Lúc này 74LS157 mở cửa 0 đưa D0..D3 tới áp sát 4 chân D của 74LS74 (đèn chưa đổi ngay!). Bấm 1 XUNG CLOCK (Xung 1): lập tức cả 4 bit chui tọt vào 4 ô nhớ (Q0=D0, Q1=D1, Q2=D2, Q3=D3). Vì Data out chính là chân Q3 nên NGAY SAU XUNG NẠP NÀY, bit cuối D3 đã ló mặt sẵn ở Data out rồi!",
+    "Bước 3 (Chuyển sang chế độ Dịch nối tiếp): Gạt công tắc Shift/Load̄ lên 1 (Shift), dây Serial Data in để ở 0V. Lúc này 74LS157 đóng cửa nạp D0..D3 lại (bây giờ gạt D0..D3 không còn tác dụng gì nữa) và nối thông đường dây chuyền Serial in → FF0 → FF1 → FF2 → FF3.",
+    "Bước 4 (3 nhịp Clock tiếp theo đẩy nốt D2, D1, D0 ra ngoài): Bấm Xung 2 → Q2 dịch sang Q3 nên Data out hiện D2; bấm Xung 3 → Data out hiện D1; bấm Xung 4 → Data out hiện nốt bit đầu tiên D0! Tổng cộng 1 xung Nạp + 3 xung Dịch = lấy ra trọn vẹn chuỗi 4 bit theo thứ tự D3, D2, D1, D0."
+  ],
+  "switchTableNote": "Ví dụ mẫu để thử ngay trên bàn thi: Đặt D0 = 1, D1 = 0, D2 = 1, D3 = 1 (nối Serial Data in = 0V, Clear = +5V). Quan sát Data out ở chân 9 của U2 sẽ thấy lần lượt các bit D3 (1) → D2 (1) → D1 (0) → D0 (1) bước ra.",
+  "switchTable": [
+    {
+      "action": "Chạm Clear = 0V rồi trả Clear = +5V",
+      "result": "Q0 Q1 Q2 Q3 = 0 0 0 0 → Data out (Q3) = 0 (0V / tắt).",
+      "why": "Xóa sạch toàn bộ 4 Flip-flop trước khi làm thí nghiệm."
+    },
+    {
+      "action": "Đặt D0 D1 D2 D3 = 1 0 1 1, gạt Shift/Load̄ = 0 (Nạp), CHƯA bấm Clock",
+      "result": "Q0 Q1 Q2 Q3 vẫn = 0 0 0 0 → Data out (Q3) vẫn = 0!",
+      "why": "Nạp qua MUX 74LS157 là nạp ĐỒNG BỘ: dữ liệu mới nằm chờ ở chân D của 74LS74, bắt buộc phải đợi sườn lên Clock mới vào."
+    },
+    {
+      "action": "Giữ Shift/Load̄ = 0 (Nạp) → Bấm XUNG CLOCK 1 (xung Nạp)",
+      "result": "Q0 Q1 Q2 Q3 = 1 0 1 1 → Data out (Q3) = 1 (xuất ngay D3 = 1!).",
+      "why": "Cả 4 bit D0..D3 nạp đồng thời vào Q0..Q3; vì Q3 nằm ngay cửa Data out nên D3 hiện ra đầu tiên."
+    },
+    {
+      "action": "Gạt Shift/Load̄ = 1 (Dịch, Serial in = 0) → Bấm XUNG CLOCK 2 (xung Dịch 1)",
+      "result": "Q0 Q1 Q2 Q3 = 0 1 0 1 → Data out (Q3) = 1 (xuất tới D2 = 1).",
+      "why": "Cả đoàn dịch sang phải 1 ô: số 0 từ Serial in vào Q0, D0 sang Q1, D1 sang Q2, và D2 bước ra Q3."
+    },
+    {
+      "action": "Giữ Shift/Load̄ = 1 (Dịch) → Bấm XUNG CLOCK 3 (xung Dịch 2)",
+      "result": "Q0 Q1 Q2 Q3 = 0 0 1 0 → Data out (Q3) = 0 (xuất tới D1 = 0).",
+      "why": "Dịch tiếp sang phải 1 ô: đến lượt giá trị của D1 (= 0) tiến ra cửa Q3."
+    },
+    {
+      "action": "Giữ Shift/Load̄ = 1 (Dịch) → Bấm XUNG CLOCK 4 (xung Dịch 3)",
+      "result": "Q0 Q1 Q2 Q3 = 0 0 0 1 → Data out (Q3) = 1 (xuất nốt D0 = 1).",
+      "why": "Bit nằm xa cửa ra nhất là D0 đã đi đủ 3 bước dịch (Q0→Q1→Q2→Q3) để chui ra cuối cùng."
+    },
+    {
+      "action": "Giữ Shift/Load̄ = 1 (Dịch) → Bấm thêm XUNG CLOCK 5",
+      "result": "Q0 Q1 Q2 Q3 = 0 0 0 0 → Data out (Q3) = 0.",
+      "why": "Cả 4 bit D3, D2, D1, D0 đã truyền đi hết, trong thanh ghi chỉ còn toàn số 0 từ Serial Data in điền vào."
+    }
+  ],
+  "qa": [
+    {
+      "q": "PISO là viết tắt của từ gì và ngoài đời thật người ta dùng mạch PISO này ở đâu?",
+      "a": "Dạ PISO là Parallel In – Serial Out, tức là Vào song song – Ra nối tiếp. Ngoài thực tế nó chính là bộ phát truyền thông nối tiếp (như cổng USB, UART, hay tay cầm chơi game nhiều nút bấm): bên trong máy tính xử lý song song 8 dây một lúc cho nhanh, nhưng khi truyền đi xa người ta dùng mạch PISO gom cả 8 dây đó đẩy lần lượt qua đúng 1 sợi dây nối tiếp duy nhất cho đỡ tốn cáp ạ."
+    },
+    {
+      "q": "Tại sao chân chọn chế độ lại viết là Shift/Load̄ (có gạch ngang trên chữ Load), và khi em gạt nó về 0 để Nạp rồi thì dữ liệu D0..D3 có tự chui vào đèn ngay không?",
+      "a": "Dạ dấu gạch ngang trên chữ Load báo hiệu chế độ Nạp tích cực ở mức 0 (Shift/Load̄ = 0 là Nạp, còn = 1 là Dịch). Khi mới gạt về 0 thì dữ liệu D0..D3 chưa vào Flip-flop ngay đâu ạ, vì nó đi qua bộ chọn kênh 74LS157 vào chân D là kiểu nạp đồng bộ, bắt buộc em phải bấm 1 xung Clock thì cả 4 bit mới được chốt vào Q0..Q3."
+    },
+    {
+      "q": "Khi em nạp 4 bit D0, D1, D2, D3 vào rồi gạt sang Dịch và bấm Clock liên tiếp, bit nào sẽ chui ra ở Data out đầu tiên, bit nào ra cuối cùng, và cần mấy xung Dịch?",
+      "a": "Dạ thứ tự chui ra ở Data out đi từ phải về trái là D3, rồi D2, rồi D1, và cuối cùng mới là D0! Lý do là Data out lấy ngay tại chân Q3 nên vừa kết thúc 1 xung Nạp là D3 đã nằm chình ình ở Data out rồi; sau đó chỉ cần bấm thêm đúng 3 xung Clock ở chế độ Dịch nữa là lần lượt D2, D1, D0 được đẩy ra nốt."
+    },
+    {
+      "q": "Con IC 74LS157 đóng vai trò gì trong mạch này, và nếu lúc lắp em quên không nối chân số 15 của nó xuống đất thì chuyện gì xảy ra?",
+      "a": "Dạ 1 con IC 74LS157 đóng gói sẵn cả 4 khối chọn kênh MUX 2-1 vẽ trước 4 Flip-flop trên Hình 1, giúp chuyển mạch giữa 4 dây song song D0..D3 và 4 dây nối tiếp. Chân 15 (Ḡ) là chân mở khóa tích cực mức thấp của cả con IC; nếu quên nối chân 15 xuống GND thì IC tự khóa cứng cả 4 đầu ra về 0, khiến dù em Nạp hay Dịch thì thanh ghi cũng chỉ toàn nuốt số 0 (Data out tắt ngúm mãi)."
+    },
+    {
+      "q": "Nếu em nạp xong ở xung 1 rồi nhưng lại quên không gạt công tắc Shift/Load̄ lên 1 (cứ để nguyên Shift/Load̄ = 0) mà bấm Clock liên tục thì đầu ra Data out thế nào?",
+      "a": "Dạ nếu cứ để Shift/Load̄ = 0 thì mạch mắc kẹt mãi ở chế độ Nạp song song, các đường nối giữa toa trước và toa sau vẫn bị ngắt. Bấm bao nhiêu xung Clock nó cũng chỉ nạp đè đi nạp đè lại đúng 4 bit D0..D3 cũ vào chỗ cũ, nên đầu ra Data out cứ đứng trơ ra ở giá trị của mỗi bit D3 mà không dịch D2, D1, D0 ra được."
+    },
+    {
+      "q": "Ngược lại, nếu ngay từ lúc bật nguồn em để cố định luôn Shift/Load̄ = 1 không bao giờ gạt về 0 thì mạch này biến thành mạch bài nào?",
+      "a": "Dạ nó biến thành thanh ghi dịch SISO giống hệt 100% Bài 15.1 luôn ạ! Vì khi Shift/Load̄ = 1 cố định, 4 công tắc song song D0..D3 bị ngắt bỏ hoàn toàn, cả 4 bộ MUX luôn nối thông chuỗi Serial Data in → FF0 → FF1 → FF2 → FF3, đưa bit nào vào chân Serial Data in thì sau 4 xung Clock nó ra ở Data out."
+    },
+    {
+      "q": "Chân Serial Data in ở đầu bên trái dùng để làm gì khi mình đã nạp bằng D0..D3 rồi?",
+      "a": "Dạ khi mạch chuyển sang chế độ Dịch sang phải, bit ở Q0 nhảy sang Q1 làm ô đầu tiên FF0 bị bỏ trống, nên chân Serial Data in dùng để cấp bit mới lấp vào chỗ trống đó (thường mình nối xuống 0V để điền số 0 xóa sạch dần thanh ghi sau khi đẩy hết dữ liệu). Quan trọng hơn, chân này chính là cổng nối để ghép nhiều thanh ghi lại: đầu ra Data out của tầng trước sẽ cắm thẳng vào chân Serial Data in của tầng sau."
+    },
+    {
+      "q": "Trong hộp linh kiện thầy có để thêm IC 74LS08 (cổng AND) mà trên sơ đồ em không cắm tới, hỏi con 74LS08 đó để làm gì?",
+      "a": "Dạ vì trên Hình 1 đề vẽ 4 khối MUX 2-1, em dùng luôn 1 con IC chuyên dụng 74LS157 là đã có sẵn trọn bộ 4 cái MUX 2-1 bên trong nên không cần tới 74LS08 nữa. Con 74LS08 chỉ dùng trong trường hợp không có 74LS157 mà phải tự chế các cổng chọn kênh rời từ cổng AND/OR/NOT giống như ở Bài 11.1 thôi ạ."
+    },
+    {
+      "q": "Lắp mạch xong, em thử chế độ Nạp (Shift/Load̄ = 0, bấm 1 Clock) thì thấy D3 hiện ra ở Q3 rất chuẩn, nhưng gạt sang Dịch (Shift/Load̄ = 1) bấm Clock mãi mà D2, D1, D0 không trôi ra được, em kiểm tra đâu trước?",
+      "a": "Dạ nạp được D3 chứng tỏ hai con 74LS74, đường Clock, chân Clear, chân Preset và cả chân 15 của 74LS157 đều đã chạy ngon lành rồi! Lỗi không dịch được chỉ có thể nằm ở 2 chỗ: một là công tắc Shift/Load̄ chưa đưa được +5V thật vào chân số 1 của 74LS157, hai là 3 sợi dây nối vòng từ Q0, Q1, Q2 quay về nhóm chân B (chân 6, 10, 13) của 74LS157 bị cắm lệch hàng lỗ."
+    },
+    {
+      "q": "Muốn mở rộng mạch này thành thanh ghi PISO 8-bit để truyền cả 1 byte (D0 đến D7) ra 1 dây duy nhất thì ghép hai mạch 4-bit thế nào?",
+      "a": "Dạ em dựng 2 cụm mạch PISO 4-bit giống hệt nhau: các đường điều khiển gồm Clock, Clear và Shift/Load̄ của cả hai cụm đều nối chung vào nhau từng đôi một. Sau đó em chỉ cần nối đúng 1 sợi dây dữ liệu từ chân Data out (Q3) của cụm 4-bit thấp sang chân Serial Data in (chân 3 của 74LS157) của cụm 4-bit cao: bấm 1 xung Nạp cả 8 bit vào cùng lúc, rồi gạt sang Dịch bấm thêm 7 xung Clock là đủ 8 bit nối đuôi nhau chui ra ở Q3 của cụm cao ạ."
+    }
+  ],
+  "docs": [
+    {
+      "label": "Đề thi gốc Bài 15.2 (De_thi_cuoi_ky_IT2140.pdf - Trang 12)",
+      "url": "De_thi_cuoi_ky_IT2140.pdf#page=12"
+    },
+    {
+      "label": "Tài liệu đầy đủ + Bảng đấu chân Bài 15.2 (TaiLieu.pdf - Trang 125)",
+      "url": "TaiLieu.pdf#page=125"
+    },
+    {
+      "label": "Tài liệu rút gọn Bài 15.2 (TL2.pdf - Trang 89)",
+      "url": "TL2.pdf#page=89"
+    },
+    {
+      "label": "File Word gốc (Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx)",
+      "url": "Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx"
+    }
+  ]
+}
