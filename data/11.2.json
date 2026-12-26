@@ -1,0 +1,137 @@
+{
+  "id": "11.2",
+  "title": "Bài 11.2. Bộ chọn kênh MUX 4-1",
+  "shortTitle": "Bộ chọn kênh MUX 4-1",
+  "summary": "Mạch này là bộ MUX 4-1 (Multiplexer 4-to-1 - bộ chọn kênh 4 sang 1): dùng 2 công tắc địa chỉ S1 S0 (00, 01, 10, 11) để chọn đúng 1 trong 4 kênh dữ liệu I0, I1, I2, I3 đưa ra đầu ra Y. ĐIỂM CỐT LÕI: Sơ đồ đề vẽ cổng AND 3 đầu vào và cổng OR 4 đầu vào, nhưng IC 74LS08 và 74LS32 chỉ có cổng 2 đầu vào nên BẮT BUỘC phải ghép 8 cổng AND (dùng hết 2 con 74LS08) và 3 cổng OR (1 con 74LS32).",
+  "components": [
+    {
+      "name": "IC 74LS04 (6 cổng NOT - dùng 2 cổng)",
+      "role": "Đảo hai công tắc chọn kênh S1 và S0 để tạo thêm hai đường ngược S̄1 và S̄0.",
+      "why": "Có đủ 4 dây (S1, S̄1, S0, S̄0) thì mới ghép thành 4 mã khóa riêng biệt ứng với 00, 01, 10, 11 để mở từng kênh một.",
+      "pins": [
+        "Nguồn & Đất: Chân 14 nối +5V (VCC), Chân 7 nối đất 0V (GND).",
+        "Cổng đảo 1 (cho S1): Chân 1 nhận S1 → Chân 2 xuất ra S̄1.",
+        "Cổng đảo 2 (cho S0): Chân 3 nhận S0 → Chân 4 xuất ra S̄0."
+      ]
+    },
+    {
+      "name": "2 con IC 74LS08 (tổng 8 cổng AND 2 đầu vào → ghép thành 4 cổng AND 3 đầu vào)",
+      "role": "Con 74LS08 thứ nhất giải mã S1S0 thành 4 dây mở khóa M0..M3; con 74LS08 thứ hai nhân từng dây mở khóa đó với dữ liệu I0..I3.",
+      "why": "IC 74LS08 chỉ có cổng AND 2 chân vào, mà sơ đồ cần nhân 3 thứ cùng lúc (ví dụ S̄1 · S̄0 · I0). Nhờ tính chất kết hợp (A · B) · C, mỗi nhánh 3 đầu vào ghép bằng 2 cổng AND 2 đầu vào nối tiếp → 4 nhánh tốn đúng 8 cổng AND = dùng sạch cả 2 con 74LS08!",
+      "pins": [
+        "Nguồn & Đất (cả 2 con): Chân 14 nối +5V, Chân 7 nối GND. (CỰC CHÚ Ý HÀNG CHÂN TRÊN 8–13: đầu vào nằm bên phải là 9,10 → ra chân 8; và vào 12,13 → ra chân 11! Rất dễ cắm ngược!).",
+        "Con 74LS08 thứ nhất (tạo 4 dây mở khóa): Cổng 1 (chân 1=S̄1, 2=S̄0 → ra chân 3 là M0); Cổng 2 (chân 4=S̄1, 5=S0 → ra chân 6 là M1); Cổng 3 (chân 9=S1, 10=S̄0 → ra chân 8 là M2); Cổng 4 (chân 12=S1, 13=S0 → ra chân 11 là M3).",
+        "Con 74LS08 thứ hai (nhân với I0..I3): Cổng 1 (chân 1=M0, 2=I0 → ra chân 3 là K0); Cổng 2 (chân 4=M1, 5=I1 → ra chân 6 là K1); Cổng 3 (chân 9=M2, 10=I2 → ra chân 8 là K2); Cổng 4 (chân 12=M3, 13=I3 → ra chân 11 là K3)."
+      ]
+    },
+    {
+      "name": "1 con IC 74LS32 (dùng 3 cổng OR 2 đầu vào → ghép thành 1 cổng OR 4 đầu vào)",
+      "role": "Gom cả 4 nhánh dữ liệu K0, K1, K2, K3 về một đầu ra duy nhất Y.",
+      "why": "IC 74LS32 chỉ có cổng OR 2 đầu vào nên ta ghép hình cây 2 tầng: lấy 2 cổng OR gom từng cặp (K0 + K1) và (K2 + K3), rồi lấy cổng OR thứ 3 gom kết quả của 2 cổng đầu thành (K0 + K1) + (K2 + K3) = Y.",
+      "pins": [
+        "Nguồn & Đất: Chân 14 nối +5V (VCC), Chân 7 nối 0V (GND).",
+        "Tầng 1 của cây OR: Cổng 1 (chân 1=K0, chân 2=K1 → ra chân 3); Cổng 2 (chân 4=K2, chân 5=K3 → ra chân 6).",
+        "Tầng 2 của cây OR (ra Y): Nối chân 3 sang chân 9, nối chân 6 sang chân 10 → Đầu ra cuối cùng Y lấy tại CHÂN 8 của 74LS32!"
+      ]
+    },
+    {
+      "name": "6 công tắc, 6 trở 10 kΩ, 7 LED & 7 trở 330 Ω + Máy tạo xung & Máy hiện sóng",
+      "role": "Điều khiển 2 bit chọn S1, S0 cùng 4 kênh dữ liệu I0..I3; kiểm tra tĩnh bằng LED rồi kiểm tra động bằng xung vuông trên máy hiện sóng.",
+      "why": "Trở 10 kΩ giữ chân IC ở mức 0 khi nút bấm nhả (vì 74LS hở chân sẽ tự nhận mức 1!). Khi đo sóng, cấp xung vuông lần lượt vào 1 kênh cần thử và nối 3 kênh còn lại xuống 0V để kiểm tra xem đúng mã S1S0 mới cho sóng lọt qua không.",
+      "pins": [
+        "Sắp thứ tự công tắc để không lộn: Đặt 2 công tắc S1 (bit cao, trọng số 2) và S0 (bit thấp, trọng số 1) tách riêng một cụm; 4 công tắc I0, I1, I2, I3 xếp một cụm.",
+        "Khi đo sóng (tháo LED ở chân 8 của 74LS32): Cắm dây đỏ máy tạo xung (sóng vuông 0–5V, 1 kHz) vào 1 kênh (ví dụ I2), ghim 3 kênh kia (I0, I1, I3) xuống 0V. Kẹp CH1 máy hiện sóng vào I2, CH2 vào Y (chân 8 của 74LS32) rồi gạt S1S0 qua 00, 01, 10, 11."
+      ]
+    }
+  ],
+  "howItWorks": [
+    "Bước 1 (Giải mã địa chỉ S1S0): Hai công tắc S1, S0 đi qua 74LS04 rồi vào con 74LS08 thứ nhất. Dù S1S0 gạt kiểu gì thì trong 4 chân ra M0, M1, M2, M3 của con 74LS08 thứ nhất cũng CHỈ CÓ DUY NHẤT 1 CHÂN LÊN MỨC 1 (+5V), 3 chân kia đều bằng 0V.",
+    "Bước 2 (Mở đúng 1 làn dữ liệu): Bốn dây M0..M3 chạy sang con 74LS08 thứ hai để gác cửa 4 kênh I0..I3. Ba kênh gặp M = 0 bị chặn sạch về 0; chỉ duy nhất một kênh Ik ứng với số nhị phân S1S0 gặp Mk = 1 được đi lọt sang ngõ ra Kk.",
+    "Bước 3 (Gộp cây OR ra chân 8): Bốn nhánh K0..K3 (trong đó 3 nhánh đã bằng 0) chụm qua cây 3 cổng OR bên trong 74LS32 để đổ ra đầu ra tổng Y ở chân 8. Kênh nào đang được chọn thì Y nhấp nháy y hệt kênh đó.",
+    "Bước 4 (Kiểm chứng bằng máy hiện sóng): Khi đưa xung vuông 0–5V vào kênh Ik và nối 3 kênh còn lại xuống 0V, quét S1S0 qua cả 4 tổ hợp sẽ thấy chỉ đúng tổ hợp địa chỉ k màn hình mới hiện sóng vuông ở Y, còn 3 tổ hợp kia Y nằm phẳng ở 0V."
+  ],
+  "switchTableNote": "Chú ý thứ tự bit chọn: S1 là bit cao (nặng 2), S0 là bit thấp (nặng 1). Ví dụ S1 = 1, S0 = 0 là số nhị phân 10 = số 2 → chọn kênh I2.",
+  "switchTable": [
+    {
+      "action": "[Phần LED] S1 S0 = 0 0",
+      "result": "Y = I0 (I0 = 0 thì LED Y tắt; I0 = 1 thì LED Y sáng). Bật/tắt I1, I2, I3 không ảnh hưởng.",
+      "why": "S̄1 = 1 và S̄0 = 1 làm M0 = 1 (chân 3 của 74LS08-1 lên 5V), chỉ mở cửa cho I0 đi qua cây OR ra chân 8."
+    },
+    {
+      "action": "[Phần LED] S1 S0 = 0 1",
+      "result": "Y = I1 (LED Y sáng/tắt theo đúng I1). Các kênh I0, I2, I3 bị khóa.",
+      "why": "Nhị phân 01 = 1: chỉ M1 = S̄1·S0 = 1 (chân 6 của 74LS08-1 lên 5V), cho I1 đi ra Y."
+    },
+    {
+      "action": "[Phần LED] S1 S0 = 1 0",
+      "result": "Y = I2 (LED Y sáng/tắt theo đúng I2). Các kênh I0, I1, I3 bị khóa.",
+      "why": "Nhị phân 10 = 2: chỉ M2 = S1·S̄0 = 1 (chân 8 của 74LS08-1 lên 5V), cho I2 đi ra Y."
+    },
+    {
+      "action": "[Phần LED] S1 S0 = 1 1",
+      "result": "Y = I3 (LED Y sáng/tắt theo đúng I3). Các kênh I0, I1, I2 bị khóa.",
+      "why": "Nhị phân 11 = 3: chỉ M3 = S1·S0 = 1 (chân 11 của 74LS08-1 lên 5V), cho I3 đi ra Y."
+    },
+    {
+      "action": "[Phần Đo Sóng] Cắm xung vuông 0–5V vào I2; nối I0 = I1 = I3 = 0V; gạt S1S0 qua 00, 01, 10, 11",
+      "result": "Tại S1S0 = 10: Sóng Y là xung vuông CÙNG PHA với I2. Tại 00, 01, 11: Sóng Y là đường thẳng 0V.",
+      "why": "Chỉ đúng địa chỉ 10 mới mở cổng cho xung ở I2 đi ra chân 8 của 74LS32; 3 địa chỉ kia chọn các kênh đang nối 0V."
+    }
+  ],
+  "qa": [
+    {
+      "q": "Mạch MUX 4-1 này dùng để làm gì và tại sao phải cần tới 2 công tắc chọn S1, S0?",
+      "a": "Dạ mạch dùng để chọn 1 trong 4 luồng dữ liệu đầu vào (I0, I1, I2, I3) đưa ra 1 đường đầu ra chung Y. Mình cần 2 công tắc chọn S1, S0 vì 1 bit chỉ chọn được 2 kênh, còn 2 bit nhị phân tạo ra được 2² = 4 mã địa chỉ khác nhau (00, 01, 10, 11), vừa đủ để gọi tên từng kênh trong 4 kênh ạ."
+    },
+    {
+      "q": "Sơ đồ đề thi vẽ 4 cổng AND 3 đầu vào và 1 cổng OR 4 đầu vào, sao trên bo mạch em lại cắm 2 con 74LS08 và 1 con 74LS32?",
+      "a": "Dạ vì cả IC 74LS08 lẫn 74LS32 trong phòng thi chỉ có các cổng 2 đầu vào thôi ạ. Em phải dùng 2 cổng AND 2 đầu vào mắc nối tiếp để tạo 1 cổng AND 3 đầu vào (4 nhánh tốn 8 cổng = vừa hết 2 con 74LS08), và dùng 3 cổng OR 2 đầu vào ghép thành hình cây 2 tầng để tạo 1 cổng OR 4 đầu vào (nằm gọn trong 1 con 74LS32)."
+    },
+    {
+      "q": "Khi ghép 3 cổng OR thành cổng OR 4 đầu vào, tại sao em ghép hình cây 2 tầng ((K0+K1) + (K2+K3)) mà không nối tiếp đuôi nhau (((K0+K1)+K2)+K3)?",
+      "a": "Dạ về mặt kết quả logic 0/1 thì cả hai cách đều chạy ra Y giống nhau ạ. Nhưng ghép hình cây 2 tầng tối ưu hơn vì mọi kênh từ I0 đến I3 đều đi qua số tầng cổng bằng nhau (đều qua 2 cổng OR), giúp độ trễ tín hiệu của cả 4 kênh đồng đều nhau, không bị kênh nhanh kênh chậm."
+    },
+    {
+      "q": "Nếu một sợi dây nối từ cổng AND sang cổng OR (trên IC 74LS32) bị tuột hở ra thì đèn LED Y bị sao?",
+      "a": "Dạ đèn LED Y sẽ sáng rực liên tục không bao giờ tắt được nữa, dù em gạt công tắc kiểu gì hay tắt hết I0..I3 về 0! Lý do là chân đầu vào của IC họ 74LS khi bị để hở sẽ tự nhận là mức logic 1, mà cổng OR chỉ cần có một đầu vào bằng 1 là đầu ra Y bị ép cứng lên 1 ngay."
+    },
+    {
+      "q": "Nếu em cắm nhầm đổi chỗ hai dây công tắc S1 và S0 cho nhau thì kênh nào vẫn đúng, kênh nào bị sai?",
+      "a": "Dạ hai kênh đầu cuối là 00 (chọn I0) và 11 (chọn I3) vẫn đúng nguyên vì đảo vị trí hai chữ số giống nhau thì mã không đổi. Riêng hai kênh ở giữa sẽ bị tráo chéo cho nhau: gạt 01 đáng lẽ ra I1 thì nó lại hiểu thành 10 và chọn nhầm sang kênh I2 (và ngược lại)."
+    },
+    {
+      "q": "Chỉ có 1 máy tạo xung vuông và 1 máy hiện sóng, em kiểm tra nhanh cả 4 kênh của mạch MUX 4-1 như thế nào?",
+      "a": "Dạ em tháo LED ở đầu ra Y, nối 3 kênh không đo xuống GND (0V) và kẹp máy tạo xung vuông 0V–5V vào 1 kênh cần thử (ví dụ I2). Khi quét S1S0 qua đủ 4 tổ hợp 00, 01, 10, 11 thì chỉ duy nhất ở 10 máy hiện sóng mới vẽ ra xung vuông trùng pha với I2, còn 3 tổ hợp kia là đường thẳng 0V; làm lần lượt cho các kênh còn lại là kiểm chứng trọn vẹn mạch."
+    },
+    {
+      "q": "Lắp mạch xong, em thử thấy hai kênh đầu I0, I1 chạy rất chuẩn nhưng cứ gạt sang chọn I2 hoặc I3 là mạch chạy loạn hoặc không lên đèn, lỗi hay nằm ở đâu nhất?",
+      "a": "Dạ 90% là cắm ngược thứ tự chân ở hàng trên (chân 8 đến chân 13) của hai con IC 74LS08 hoặc con 74LS32 ạ! Ở hàng dưới thứ tự từ trái qua phải là Vào-Vào-Ra (1,2 ra 3), nhưng ở hàng trên nó xếp ngược lại là Ra-Vào-Vào từ trái sang phải (chân 8 và chân 11 mới là chân đầu ra), nên hai kênh I2, I3 dùng hàng chân trên rất dễ bị cắm nhầm."
+    },
+    {
+      "q": "Mạch nhiều dây thế này nếu không chạy gì cả thì em chia tầng ra kiểm tra từ đâu trước?",
+      "a": "Dạ em kiểm tra khóa tầng giữa trước bằng cách đo 4 chân ra (chân 3, 6, 8, 11) của con 74LS08 thứ nhất: khi gạt S1S0 qua 4 nấc, bắt buộc mỗi lần chỉ được đúng 1 trong 4 chân đó có +4..5V. Nếu tầng đó đúng rồi thì em đo tiếp chân 8 của 74LS32 và kiểm tra xem có chân nào của 74LS32 bị tuột dây lơ lửng không."
+    },
+    {
+      "q": "Muốn mở rộng mạch này lên thành bộ chọn 8 kênh (MUX 8-1) thì cần mấy đường chọn S và ghép từ mạch 4-1 này thế nào?",
+      "a": "Dạ 8 kênh thì cần 3 đường chọn S2, S1, S0 (vì 2³ = 8). Cách nhanh nhất là dùng hai bộ MUX 4-1 (một bộ nhận I0..I3, một bộ nhận I4..I7) cùng nối chung S1, S0; sau đó đưa 2 đầu ra của chúng vào thêm một bộ MUX 2-1 ở cuối và dùng bit cao nhất S2 để chọn giữa nhóm 4 kênh thấp và nhóm 4 kênh cao."
+    }
+  ],
+  "docs": [
+    {
+      "label": "Đề thi gốc Bài 11.2 (De_thi_cuoi_ky_IT2140.pdf - Trang 5)",
+      "url": "De_thi_cuoi_ky_IT2140.pdf#page=5"
+    },
+    {
+      "label": "Tài liệu đầy đủ + Bảng đấu chân Bài 11.2 (TaiLieu.pdf - Trang 52)",
+      "url": "TaiLieu.pdf#page=52"
+    },
+    {
+      "label": "Tài liệu rút gọn có ảnh Tinkercad Bài 11.2 (TL2.pdf - Trang 39)",
+      "url": "TL2.pdf#page=39"
+    },
+    {
+      "label": "File Word gốc (Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx)",
+      "url": "Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx"
+    }
+  ]
+}
