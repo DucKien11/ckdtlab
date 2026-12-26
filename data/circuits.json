@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "items": {
     "9.1": {
       "images": [
@@ -37,7 +37,7 @@
     },
     "12.2": {
       "images": [
-        "images/12.2-1798296074055-58gq-1.jpg"
+        "images/12.2-1798296202237-pdu3-1.jpg"
       ],
       "tinkercadId": ""
     },
