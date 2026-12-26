@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#1e40af" />
   <title>CKDTLAB — Tra cứu nhanh Thực hành Điện tử IT2140</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("ckdtlab_theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (_) {}
+    })();
+  </script>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -20,36 +30,65 @@
         <span class="brand-name">CKDTLAB</span>
       </a>
       <div class="topbar-actions">
-        <span id="offlineBadge" class="status-pill status-ready" title="Trạng thái lưu ngoại tuyến">⚡ Sẵn sàng Offline</span>
-        <button id="btnOpenSettings" class="btn btn-outline" type="button" title="Cài đặt đồng bộ GitHub">
+        <span id="offlineBadge" class="status-pill status-ready" title="Trạng thái lưu ngoại tuyến">⚡ Offline OK</span>
+        <button id="btnThemeToggle" class="btn btn-theme" type="button" title="Đổi giao diện Trắng / Đen">
+          🌙 Đen
+        </button>
+        <button id="btnOpenSettings" class="btn btn-outline btn-sm" type="button" title="Cài đặt đồng bộ GitHub">
           ⚙️ Đồng bộ
         </button>
       </div>
     </div>
   </header>
 
-  <!-- TRANG CHỦ: MENU 12 BÀI + XẾP HẠNG ĐỘ KHÓ -->
+  <!-- TRANG CHỦ: MENU 12 BÀI + CHỌN 1 TRONG 2 + XẾP HẠNG ĐỘ KHÓ -->
   <main id="homeView" class="container">
     <section class="hero-box">
       <div class="hero-top-row">
         <div>
           <h1>Tra cứu &amp; Chọn đề phòng thi IT2140</h1>
-          <p>Đánh giá chi tiết <strong>độ khó lắp mạch</strong> &amp; <strong>bản chất hoạt động</strong> để bốc 2 bài chọn đúng bài dễ ăn điểm nhất.</p>
+          <p>Đánh giá chi tiết <strong>độ khó lắp mạch</strong> &amp; <strong>bản chất hoạt động</strong> của cả 12 bài thực hành.</p>
         </div>
-        <button id="btnToggleCompare" class="btn btn-primary btn-sm" type="button">
-          🎲 Bốc 2 bài: Chọn bài nào?
+        <button id="btnToggleCompare" class="btn btn-primary" type="button">
+          ⚖️ Chọn 1 trong 2
         </button>
       </div>
 
-      <!-- HỘP SO SÁNH NHANH KHI BỐC 2 ĐỀ -->
+      <!-- PHẦN LỰA CHỌN (CHỌN 1 TRONG 2): CLICK HIỆN 2 Ô NHẬP TÊN/MÃ BÀI -->
       <div id="compareBox" class="compare-box hidden">
-        <div class="compare-title">🎲 Chọn 2 bài bạn vừa bốc thăm để xem gợi ý chọn ngay:</div>
-        <div class="compare-controls">
-          <select id="pickLessonA" class="select-input" aria-label="Đề bốc thứ nhất"></select>
-          <span class="compare-vs">VS</span>
-          <select id="pickLessonB" class="select-input" aria-label="Đề bốc thứ hai"></select>
+        <div class="compare-header-row">
+          <div class="compare-title">⚖️ Chọn 1 trong 2 — Nhập 2 bài bạn vừa bốc thăm:</div>
+          <button id="btnClearCompareInputs" class="btn btn-secondary btn-sm" type="button">Làm mới 2 ô</button>
         </div>
-        <div id="compareResult" class="compare-result"></div>
+        <div class="compare-inputs-row">
+          <div class="compare-input-wrap">
+            <label class="compare-input-label" for="inputLessonA">Đề bốc số 1</label>
+            <input
+              type="text"
+              id="inputLessonA"
+              list="lessonsDatalist"
+              class="text-input compare-text-input"
+              placeholder="Nhập số hoặc tên bài 1 (vd: 12.1, cộng trừ...)"
+              autocomplete="off"
+            />
+          </div>
+          <span class="compare-vs">VS</span>
+          <div class="compare-input-wrap">
+            <label class="compare-input-label" for="inputLessonB">Đề bốc số 2</label>
+            <input
+              type="text"
+              id="inputLessonB"
+              list="lessonsDatalist"
+              class="text-input compare-text-input"
+              placeholder="Nhập số hoặc tên bài 2 (vd: 13.2, flip-flop...)"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+        <datalist id="lessonsDatalist"></datalist>
+        <div id="compareResult" class="compare-result">
+          Gõ số bài (ví dụ <code>9.1</code>, <code>14.1</code>) hoặc tên mạch (ví dụ <code>MUX</code>, <code>đếm</code>, <code>DAC</code>) vào 2 ô trên — hệ thống sẽ tự động so sánh và gợi ý bài dễ hơn ngay lập tức.
+        </div>
       </div>
 
       <div class="search-bar-wrap">
@@ -57,7 +96,7 @@
           type="search"
           id="quickSearchInput"
           class="search-input"
-          placeholder="Tìm nhanh số bài hoặc tên mạch (ví dụ: 14.1, đếm, MUX, DAC, cộng...)"
+          placeholder="Tìm nhanh bài trong danh sách (ví dụ: 14.1, đếm, MUX, DAC, cộng...)"
           autocomplete="off"
         />
       </div>
@@ -119,7 +158,7 @@
       <p id="lessonSummary" class="summary-text"></p>
     </section>
 
-    <!-- 2. ẢNH MẠCH TINKERCAD (LUÔN CHO PHÉP UP ẢNH / LINK TRỰC TIẾP) -->
+    <!-- 2. ẢNH MẠCH TINKERCAD -->
     <section id="sec-anh-mach" class="card section-block">
       <div class="section-title-row">
         <h2 class="section-title">2. Ảnh mạch Tinkercad</h2>
@@ -206,7 +245,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: UP ẢNH MẠCH HOẶC DÁN LINK TINKERCAD TRỰC TIẾP -->
+  <!-- MODAL 2: UP ẢNH MẠCH HOẶC DÁN LINK TINKERCAD (KHÔNG CẦN DÁN LẠI LINK CŨ, GỘP AN TOÀN NHIỀU NGƯỜI UP) -->
   <div id="updateCircuitModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="updateModalTitle">
     <div class="modal-card">
       <div class="modal-header">
@@ -219,70 +258,77 @@
 
         <!-- Lựa chọn 1: Tải ảnh lên / Kéo thả / Ctrl+V -->
         <div class="form-group">
-          <label class="form-label" for="circuitFilesInput">1. Tải ảnh mạch lên (chọn nhiều ảnh, kéo thả, hoặc nhấn Ctrl+V dán ảnh chụp màn hình)</label>
+          <label class="form-label" for="circuitFilesInput">1. Tải thêm ảnh mạch (chọn nhiều ảnh, kéo thả, hoặc Ctrl+V dán ảnh chụp màn hình)</label>
           <div id="dropZone" class="drop-zone">
             <input type="file" id="circuitFilesInput" accept="image/*" multiple class="file-input" />
-            <div class="drop-zone-hint">💡 Mẹo nhanh: Chụp màn hình Tinkercad (<code>Win + Shift + S</code>) rồi bấm <strong>Ctrl + V</strong> ngay tại cửa sổ này!</div>
+            <div class="drop-zone-hint">💡 Ảnh mới sẽ được <strong>gộp thêm</strong> vào bài (không làm mất ảnh hay link Tinkercad người khác đã up trước đó).</div>
           </div>
           <div id="pendingFilesPreview" class="thumbs-grid"></div>
         </div>
 
         <div id="existingImagesGroup" class="form-group hidden">
-          <label class="form-label">Ảnh đang có trong bài này (bấm ✕ nếu muốn gỡ khỏi bài):</label>
+          <label class="form-label">Ảnh đang có trong bài này (bấm ✕ nếu muốn gỡ bớt):</label>
           <div id="existingImagesList" class="thumbs-grid"></div>
         </div>
 
         <hr class="divider" />
 
-        <!-- Lựa chọn 2: Dán link Tinkercad -->
+        <!-- Lựa chọn 2: Dán link Tinkercad (Tùy chọn - Không cần dán lại khi chỉ up ảnh!) -->
         <div class="form-group">
-          <label class="form-label" for="tinkercadInput">2. Dán link chia sẻ công khai hoặc mã nhúng Tinkercad</label>
+          <label class="form-label" for="tinkercadInput">2. Link Tinkercad (tùy chọn — khi chỉ up ảnh KHÔNG cần dán lại link)</label>
+          <div id="currentTcStatus" class="current-tc-status hidden">
+            <span id="currentTcText">🔗 Đang gắn sẵn mô phỏng Tinkercad</span>
+            <button type="button" id="btnRemoveExistingTc" class="btn btn-danger-outline btn-sm">Gỡ link này</button>
+          </div>
           <textarea
             id="tinkercadInput"
             rows="2"
             class="text-input"
-            placeholder="Ví dụ: https://www.tinkercad.com/things/aBcDeFg1234 hoặc thẻ <iframe src=&quot;https://www.tinkercad.com/embed/...&quot;>"
+            placeholder="Để trống để giữ nguyên link hiện có. Chỉ dán link mới khi muốn thêm/đổi (https://www.tinkercad.com/things/...)"
           ></textarea>
           <p class="form-help">
-            Tự lọc lấy mã thiết kế để tạo khung nhúng + nút Mở tab mới. <strong>Từ chối link sai hoặc có <code>sharecode</code></strong> (link sửa mạch). Có cả ảnh lẫn link thì hiện ảnh trước.
+            Từ chối link sai hoặc có <code>sharecode</code> (link sửa mạch). Có cả ảnh lẫn link thì luôn hiện ảnh trước.
           </p>
         </div>
 
-        <!-- Ô nhập nhanh Token ngay trong modal nếu trình duyệt chưa có Token để đẩy thẳng lên GitHub -->
-        <div id="inlineTokenBox" class="inline-token-box">
-          <label class="form-label" for="inlineTokenInput">🔑 Đồng bộ lên GitHub cho cả điện thoại &amp; máy khác cùng xem:</label>
+        <!-- Ô nhập nhanh Token (chỉ hiện nếu chưa cấu hình Relay chung và trình duyệt chưa có Token) -->
+        <div id="inlineTokenBox" class="inline-token-box hidden">
+          <label class="form-label" for="inlineTokenInput">🔑 Token đồng bộ GitHub (tùy chọn):</label>
           <input
             type="password"
             id="inlineTokenInput"
             class="text-input"
-            placeholder="Dán GitHub Token (github_pat_...) 1 lần duy nhất vào đây — bỏ trống vẫn lưu &amp; xem ngay trên máy này"
+            placeholder="Bỏ trống để lưu trực tiếp trên máy này, hoặc dán github_pat_... để đẩy lên repo chung"
             autocomplete="off"
           />
-          <p class="form-help">
-            Đã cấu hình sẵn repo <code>DucKien11/ckdtlab</code>. Dán Token 1 lần trình duyệt sẽ tự nhớ để đẩy ảnh thẳng lên web chung (token không bao giờ lộ vào code).
-          </p>
         </div>
       </div>
       <div class="modal-footer">
         <button id="btnCancelUpdate" class="btn btn-secondary" type="button">Đóng</button>
-        <button id="btnSaveCircuit" class="btn btn-primary" type="button">💾 Lưu &amp; Cập nhật mạch ngay</button>
+        <button id="btnSaveCircuit" class="btn btn-primary" type="button">💾 Lưu &amp; Cập nhật ngay</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 3: CÀI ĐẶT ĐỒNG BỘ GITHUB -->
+  <!-- MODAL 3: CÀI ĐẶT ĐỒNG BỘ CHUNG CHO NHIỀU NGƯỜI DÙNG -->
   <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="settingsModalTitle">⚙️ Cài đặt đồng bộ GitHub Repo</h3>
+        <h3 id="settingsModalTitle">⚙️ Cài đặt đồng bộ GitHub</h3>
         <button id="btnCloseSettingsModal" class="btn-icon" type="button" aria-label="Đóng">✕</button>
       </div>
       <div class="modal-body">
-        <p class="form-help" style="margin-bottom: 12px;">
-          Web luôn cho phép bạn up ảnh và dán link Tinkercad trực tiếp. Khi điền kèm GitHub Token dưới đây (chỉ lưu trong trình duyệt của bạn), mọi ảnh tải lên từ máy tính sẽ tự động đẩy thẳng lên repo để mở trên điện thoại thấy ngay.
-        </p>
-
         <div id="settingsAlertBox" class="alert hidden"></div>
+
+        <div class="form-group">
+          <label class="form-label" for="ghRelayInput">🌐 URL Cầu nối cho nhiều người cùng Up không cần Token (Cloudflare Worker — tùy chọn)</label>
+          <input type="url" id="ghRelayInput" class="text-input" placeholder="Ví dụ: https://ckdtlab-upload.<tên>.workers.dev" autocomplete="off" />
+          <p class="form-help">
+            Nếu có nhiều bạn bè cùng vào web up ảnh mà không ai phải nhập Token/link, dùng file <code>worker-relay.js</code> có sẵn trong repo gắn lên Cloudflare Workers miễn phí rồi điền URL vào mục <code>SHARED_RELAY_URL</code>.
+          </p>
+        </div>
+
+        <hr class="divider" />
 
         <div class="form-group">
           <label class="form-label" for="ghOwnerInput">Chủ sở hữu GitHub (Username)</label>
@@ -300,19 +346,12 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="ghTokenInput">Fine-grained Personal Access Token (<code>Contents: Read and write</code>)</label>
+          <label class="form-label" for="ghTokenInput">GitHub Fine-grained Token (chỉ lưu riêng trên trình duyệt của bạn)</label>
           <input type="password" id="ghTokenInput" class="text-input" placeholder="github_pat_..." autocomplete="off" />
-        </div>
-
-        <div class="phone-sync-box">
-          <button id="btnCopyPhoneSyncLink" class="btn btn-outline btn-sm btn-block" type="button">
-            📱 Copy link mở trên điện thoại tự nhận Token này
-          </button>
-          <p class="form-help">Gửi link này cho chính bạn để mở trên điện thoại: điện thoại sẽ tự nạp Token vào trình duyệt rồi xóa ngay khỏi thanh địa chỉ.</p>
         </div>
       </div>
       <div class="modal-footer settings-footer">
-        <button id="btnClearToken" class="btn btn-danger-outline btn-sm" type="button">Xóa Token đã lưu</button>
+        <button id="btnClearToken" class="btn btn-danger-outline btn-sm" type="button">Xóa Token máy này</button>
         <div class="footer-right">
           <button id="btnTestGh" class="btn btn-outline btn-sm" type="button">Kiểm tra kết nối</button>
           <button id="btnSaveSettings" class="btn btn-primary btn-sm" type="button">Lưu cài đặt</button>
