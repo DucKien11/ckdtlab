@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#1e40af" />
+  <title>CKDTLAB — Tra cứu nhanh Thực hành Điện tử IT2140</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- THANH ĐẦU TRANG CỐ ĐỊNH -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button id="btnBackMenu" class="btn btn-back hidden" type="button" aria-label="Về menu 12 bài">
+        ← Menu 12 bài
+      </button>
+      <a href="#" id="brandTitle" class="brand">
+        <span class="brand-badge">IT2140</span>
+        <span class="brand-name">CKDTLAB</span>
+      </a>
+      <div class="topbar-actions">
+        <span id="offlineBadge" class="status-pill status-ready" title="Trạng thái lưu ngoại tuyến">⚡ Đã sẵn sàng</span>
+        <button id="btnOpenSettings" class="btn btn-outline" type="button" title="Cài đặt GitHub Token để cập nhật ảnh mạch">
+          ⚙️ Cài đặt
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TRANG CHỦ: MENU 12 BÀI -->
+  <main id="homeView" class="container">
+    <section class="hero-box">
+      <h1>Tra cứu phòng thi IT2140</h1>
+      <p>Chạm vào bài bạn bốc thăm để xem ngay sơ đồ, chân IC, bảng kết quả đo và câu hỏi vấn đáp.</p>
+      <div class="search-bar-wrap">
+        <input
+          type="search"
+          id="quickSearchInput"
+          class="search-input"
+          placeholder="Tìm nhanh số bài hoặc tên mạch (ví dụ: 14.1, đếm, MUX, DAC...)"
+          autocomplete="off"
+        />
+      </div>
+    </section>
+
+    <section id="lessonGrid" class="lesson-grid" aria-label="Danh sách 12 bài thực hành">
+      <!-- Render bởi app.js -->
+    </section>
+  </main>
+
+  <!-- TRANG CHI TIẾT BÀI HỌC -->
+  <main id="lessonView" class="container hidden">
+    <div class="lesson-header-card">
+      <div class="lesson-header-top">
+        <span id="lessonBadge" class="lesson-num-badge">Bài 14.1</span>
+        <button id="btnBackMenuInline" class="btn btn-secondary btn-sm" type="button">← Đổi bài khác</button>
+      </div>
+      <h1 id="lessonTitle" class="lesson-main-title">Bài 14.1. Bộ đếm không đồng bộ 4-bit</h1>
+    </div>
+
+    <!-- THANH NHẢY NHANH TỚI TỪNG MỤC (STICKY) -->
+    <nav class="jump-nav" aria-label="Nhảy nhanh tới từng mục">
+      <a href="#sec-tom-tat" class="jump-link">1. Tóm tắt</a>
+      <a href="#sec-anh-mach" class="jump-link">2. Ảnh mạch</a>
+      <a href="#sec-linh-kien" class="jump-link">3. Linh kiện &amp; Chân</a>
+      <a href="#sec-nguyen-ly" class="jump-link">4. Mạch chạy</a>
+      <a href="#sec-cong-tac" class="jump-link">5. Bảng đo/LED</a>
+      <a href="#sec-hoi-dap" class="jump-link">6. Hỏi đáp</a>
+      <a href="#sec-tai-lieu" class="jump-link">7. Tài liệu gốc</a>
+    </nav>
+
+    <!-- 1. TÓM TẮT -->
+    <section id="sec-tom-tat" class="card section-block">
+      <h2 class="section-title">1. Tóm tắt</h2>
+      <p id="lessonSummary" class="summary-text"></p>
+    </section>
+
+    <!-- 2. ẢNH MẠCH TINKERCAD -->
+    <section id="sec-anh-mach" class="card section-block">
+      <div class="section-title-row">
+        <h2 class="section-title">2. Ảnh mạch Tinkercad</h2>
+        <button id="btnUpdateCircuit" class="btn btn-primary btn-sm hidden" type="button">
+          ✏️ Cập nhật mạch
+        </button>
+      </div>
+      <div id="tokenHintBanner" class="hint-banner hidden">
+        Đang ở chế độ <strong>Chỉ xem</strong>. Muốn tải thêm ảnh mạch hoặc gắn link Tinkercad, bấm <strong>⚙️ Cài đặt</strong> ở góc trên để dán GitHub Token.
+      </div>
+      <div id="circuitMediaContainer" class="circuit-media-wrap">
+        <!-- Render ảnh trước, khung nhúng Tinkercad sau -->
+      </div>
+    </section>
+
+    <!-- 3. TỪNG IC / LINH KIỆN LÀM GÌ -->
+    <section id="sec-linh-kien" class="card section-block">
+      <h2 class="section-title">3. Từng IC / linh kiện làm gì</h2>
+      <div id="componentsContainer" class="components-list"></div>
+    </section>
+
+    <!-- 4. CẢ MẠCH CHẠY THẾ NÀO -->
+    <section id="sec-nguyen-ly" class="card section-block">
+      <h2 class="section-title">4. Cả mạch chạy thế nào</h2>
+      <ol id="howItWorksList" class="steps-list"></ol>
+    </section>
+
+    <!-- 5. BẬT/TẮT CÔNG TẮC THÌ SAO -->
+    <section id="sec-cong-tac" class="card section-block">
+      <h2 class="section-title">5. Bật/tắt công tắc thì sao</h2>
+      <p id="switchTableNote" class="table-note"></p>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Thao tác</th>
+              <th>Chuyện gì xảy ra (Giá trị đo / LED)</th>
+              <th>Vì sao</th>
+            </tr>
+          </thead>
+          <tbody id="switchTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. THẦY CÓ THỂ HỎI -->
+    <section id="sec-hoi-dap" class="card section-block">
+      <div class="section-title-row">
+        <h2 class="section-title">6. Thầy có thể hỏi</h2>
+        <button id="btnToggleAllQA" class="btn btn-outline btn-sm" type="button">Mở hết đáp án</button>
+      </div>
+      <p class="section-subhint">Chạm vào từng câu hỏi để mở câu trả lời ngắn gọn đọc lên được ngay.</p>
+      <div id="qaContainer" class="qa-list"></div>
+    </section>
+
+    <!-- 7. TÀI LIỆU GỐC -->
+    <section id="sec-tai-lieu" class="card section-block">
+      <h2 class="section-title">7. Tài liệu gốc</h2>
+      <div id="docsContainer" class="docs-list"></div>
+    </section>
+
+    <div class="bottom-nav-wrap">
+      <button id="btnBackMenuBottom" class="btn btn-primary btn-lg btn-block" type="button">
+        ← Quay về Menu 12 bài
+      </button>
+    </div>
+  </main>
+
+  <!-- NÚT NỔI VỀ ĐẦU TRANG / MENU KHI CUỘN DÀI TRÊN ĐIỆN THOẠI -->
+  <button id="btnFloatingTop" class="floating-top-btn hidden" type="button" title="Lên đầu trang">
+    ↑ Đầu trang
+  </button>
+
+  <!-- MODAL 1: PHÓNG TO XEM RÕ TỪNG DÂY TRÊN ẢNH MẠCH -->
+  <div id="zoomModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Phóng to ảnh mạch">
+    <div class="zoom-toolbar">
+      <span id="zoomCaption" class="zoom-caption">Ảnh mạch</span>
+      <div class="zoom-controls">
+        <button id="btnZoomOut" class="btn btn-dark btn-sm" type="button">− Thu nhỏ</button>
+        <button id="btnZoomReset" class="btn btn-dark btn-sm" type="button">100%</button>
+        <button id="btnZoomIn" class="btn btn-dark btn-sm" type="button">+ Phóng to</button>
+        <button id="btnCloseZoom" class="btn btn-danger btn-sm" type="button">✕ Đóng</button>
+      </div>
+    </div>
+    <div id="zoomViewport" class="zoom-viewport">
+      <img id="zoomImage" src="" alt="Ảnh mạch phóng to" />
+    </div>
+  </div>
+
+  <!-- MODAL 2: CẬP NHẬT MẠCH (TẢI ẢNH LÊN HOẶC DÁN LINK TINKERCAD) -->
+  <div id="updateCircuitModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="updateModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="updateModalTitle">Cập nhật mạch — Bài <span id="updateModalLessonId"></span></h3>
+        <button id="btnCloseUpdateModal" class="btn-icon" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="updateErrorBox" class="alert alert-error hidden"></div>
+        <div id="updateSuccessBox" class="alert alert-success hidden"></div>
+
+        <!-- Lựa chọn 1: Tải ảnh lên -->
+        <div class="form-group">
+          <label class="form-label" for="circuitFilesInput">1. Tải ảnh mạch lên (chọn được nhiều ảnh)</label>
+          <input type="file" id="circuitFilesInput" accept="image/*" multiple class="file-input" />
+          <p class="form-help">Ảnh sẽ được ghi thẳng vào thư mục <code>images/</code> trên GitHub repo để mở trên điện thoại hay máy tính đều thấy ngay.</p>
+          <div id="pendingFilesPreview" class="thumbs-grid"></div>
+        </div>
+
+        <div id="existingImagesGroup" class="form-group hidden">
+          <label class="form-label">Ảnh đang có trong bài này (bấm ✕ nếu muốn gỡ khỏi bài):</label>
+          <div id="existingImagesList" class="thumbs-grid"></div>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- Lựa chọn 2: Dán link Tinkercad -->
+        <div class="form-group">
+          <label class="form-label" for="tinkercadInput">2. Dán link chia sẻ công khai hoặc mã nhúng Tinkercad</label>
+          <textarea
+            id="tinkercadInput"
+            rows="3"
+            class="text-input"
+            placeholder="Ví dụ: https://www.tinkercad.com/things/aBcDeFg1234-bo-dem-4-bit hoặc thẻ <iframe src=&quot;https://www.tinkercad.com/embed/...&quot;>"
+          ></textarea>
+          <p class="form-help">
+            Chỉ nhận link công khai (<code>tinkercad.com/things/...</code> hoặc <code>/embed/...</code>). Hệ thống tự lọc lấy mã thiết kế và <strong>từ chối link có <code>sharecode</code></strong> (link sửa mạch).
+          </p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelUpdate" class="btn btn-secondary" type="button">Đóng</button>
+        <button id="btnSaveCircuit" class="btn btn-primary" type="button">💾 Lưu thẳng lên GitHub</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CÀI ĐẶT GITHUB FINE-GRAINED TOKEN -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle">⚙️ Cài đặt kết nối GitHub Repo</h3>
+        <button id="btnCloseSettingsModal" class="btn-icon" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="form-help" style="margin-bottom: 12px;">
+          Token và cấu hình chỉ lưu cục bộ trong trình duyệt này (<code>localStorage</code>), <strong>tuyệt đối không ghi vào code hay đẩy lên repo</strong>. Nếu không điền token, web ở chế độ chỉ xem an toàn.
+        </p>
+
+        <div id="settingsAlertBox" class="alert hidden"></div>
+
+        <div class="form-group">
+          <label class="form-label" for="ghOwnerInput">Chủ sở hữu GitHub (Username hoặc Organization)</label>
+          <input type="text" id="ghOwnerInput" class="text-input" placeholder="Ví dụ: nguyenvana" autocomplete="off" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="ghRepoInput">Tên Repository</label>
+          <input type="text" id="ghRepoInput" class="text-input" placeholder="Ví dụ: ckdtlab" autocomplete="off" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="ghBranchInput">Nhánh (Branch)</label>
+          <input type="text" id="ghBranchInput" class="text-input" placeholder="main" value="main" autocomplete="off" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="ghTokenInput">Fine-grained Personal Access Token</label>
+          <input type="password" id="ghTokenInput" class="text-input" placeholder="github_pat_..." autocomplete="off" />
+          <p class="form-help">
+            Chỉ cấp quyền cho duy nhất repo này với quyền <strong>Repository permissions → Contents: Read and write</strong>.
+          </p>
+        </div>
+      </div>
+      <div class="modal-footer settings-footer">
+        <button id="btnClearToken" class="btn btn-danger-outline" type="button">Xóa Token khỏi máy</button>
+        <div class="footer-right">
+          <button id="btnTestGh" class="btn btn-outline" type="button">Kiểm tra kết nối</button>
+          <button id="btnSaveSettings" class="btn btn-primary" type="button">Lưu cài đặt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
