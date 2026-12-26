@@ -1,0 +1,129 @@
+{
+  "id": "13.2",
+  "title": "Bài 13.2. Flip-flop loại J-K",
+  "shortTitle": "Flip-flop loại J-K",
+  "summary": "Mạch này là phần tử nhớ đa năng J-K (4 chế độ: 00 nhớ nguyên, 10 đặt lên 1, 01 xóa về 0, và 11 tự lật ngược trạng thái). HAI ĐIỂM PHẢI NHỚ: (1) Sơ đồ vẽ 2 cổng NAND 3 đầu vào nhưng IC chỉ có cổng 2 đầu vào, nên phải ghép từ 1 con 74LS08 (AND) nối tiếp 1 con 74LS00 (NAND); (2) Khi đặt J = K = 1 mà nhấn giữ Clock = 1 lâu, Q sẽ lật qua lật lại loạn xạ cực nhanh (cả 2 đèn mờ đi) và lúc thả tay dừng ở 0 hay 1 không đoán trước được!",
+  "components": [
+    {
+      "name": "IC 74LS08 (dùng 2 cổng AND 2 đầu vào) — Ghép nửa đầu của cổng NAND 3 đầu vào",
+      "role": "Nhân cặp tín hiệu (J với Clock) ở nhánh trên và (K với Clock) ở nhánh dưới trước khi đẩy sang IC 74LS00.",
+      "why": "Hộp linh kiện không có IC cổng NAND 3 đầu vào. Ta tách phép NAND 3 chân (A, B, C) thành 2 bước: lấy cổng AND nhân (A · B) trước, rồi đưa kết quả đó cùng dây C vào cổng NAND 2 chân ở phía sau là ra đúng (A · B · C) đảo!",
+      "pins": [
+        "Nguồn & Đất: Chân 14 nối +5V (VCC), Chân 7 nối đất 0V (GND).",
+        "Cổng AND 1 (nhánh J trên): Chân 1 nhận công tắc J, Chân 2 nhận nút bấm Clock → Chân 3 xuất ra (J · Clock) nối sang chân 1 của 74LS00.",
+        "Cổng AND 2 (nhánh K dưới): Chân 4 nối chung vào nút bấm Clock, Chân 5 nhận công tắc K → Chân 6 xuất ra (K · Clock) nối sang chân 4 của 74LS00."
+      ]
+    },
+    {
+      "name": "IC 74LS00 (dùng hết cả 4 cổng NAND 2 đầu vào) — Hoàn thiện cổng vào & chốt nhớ",
+      "role": "Hai cổng NAND hàng dưới nhận thêm 2 dây phản hồi từ Q̄, Q để hoàn tất 2 cổng NAND 3 đầu vào; hai cổng NAND hàng trên bắt chéo làm ổ khóa nhớ Q và Q̄.",
+      "why": "Hai dây phản hồi dài vòng từ đuôi mạch về đầu mạch (Q̄ vòng về nhánh J, Q vòng về nhánh K) giúp mạch tự biết mình đang ở số mấy để khi J = K = 1 nó chỉ mở đúng 1 cửa lật sang số ngược lại thay vì bị lỗi cấm.",
+      "pins": [
+        "Nguồn & Đất: Chân 14 nối +5V (VCC), Chân 7 nối 0V (GND).",
+        "Tầng hoàn thiện NAND 3 đầu vào (hàng dưới): Cổng NAND 1 (chân 1 nối từ chân 3 của 74LS08, CHÂN 2 NỐI PHẢN HỒI TỪ Q̄ ở chân 11 → ra chân 3); Cổng NAND 2 (chân 4 nối từ chân 6 của 74LS08, CHÂN 5 NỐI PHẢN HỒI TỪ Q ở chân 8 → ra chân 6).",
+        "Tầng chốt nhớ bắt chéo (hàng trên — CHÂN 8 VÀ 11 LÀ ĐẦU RA!): Cổng NAND 3 (chân 9 nối từ chân 3, chân 10 nối chéo từ chân 11 → RA Q Ở CHÂN 8); Cổng NAND 4 (chân 13 nối từ chân 6, chân 12 nối chéo từ chân 8 → RA Q̄ Ở CHÂN 11).",
+        "Kiểm tra 2 dây phản hồi kẻo nhầm chéo: Q̄ (chân 11) phải vòng về nhánh J (chân 2); còn Q (chân 8) phải vòng về nhánh K (chân 5). Cắm ngược 2 dây này là mạch liệt cứng luôn!"
+      ]
+    },
+    {
+      "name": "2 công tắc gạt (cho J, K), 1 nút bấm (cho Clock) & 2 đèn LED + 2 trở 330 Ω",
+      "role": "Chọn 1 trong 4 chế độ (00, 01, 10, 11) qua J, K; bấm Clock kích hoạt và quan sát 2 đèn LED đầu ra Q, Q̄.",
+      "why": "Giống Bài 13.1, chân Clock bắt buộc phải có đường kéo về 0V (GND) khi nhả nút bấm để mạch đóng cửa nhớ được. Hai đèn Q và Q̄ luôn sáng bù nhau (1 sáng, 1 tắt).",
+      "pins": [
+        "Hai công tắc gạt J và K (3 chân): Chân giữa nối vào chân 1 và chân 5 của 74LS08; hai chân bìa mỗi công tắc nối +5V và GND.",
+        "Nút bấm Clock: Nối vào chân 2 & 4 của 74LS08; nhớ đảm bảo lúc nhả tay chân Clock nối về 0V (dùng công tắc 3 chân hoặc nút bấm kèm trở kéo xuống GND).",
+        "Hai đèn LED: Chân 8 (74LS00) → trở 330 Ω → LED Q → GND; Chân 11 (74LS00) → trở 330 Ω → LED Q̄ → GND."
+      ]
+    }
+  ],
+  "howItWorks": [
+    "Bước 1 (Khi nhả nút Clock = 0 → Khóa nhớ): Cả hai cổng AND của 74LS08 đều nhân với 0 nên xuất ra 0; kéo theo hai cổng NAND 1, NAND 2 của 74LS00 luôn xuất ra 1. Tầng chốt bắt chéo phía sau giữ chặt giá trị Q và Q̄ cũ bất kể gạt J, K thế nào.",
+    "Bước 2 (Khi J = 0, K = 0 và nhấn Clock = 1 → Vẫn giữ nguyên): J và K đều bằng 0 nên đầu ra 74LS08 vẫn bằng 0, tầng chốt không nhận lệnh gì nên Q giữ nguyên như cũ.",
+    "Bước 3 (Khi J = 1, K = 0 [Đặt] hoặc J = 0, K = 1 [Xóa] và nhấn Clock = 1): Nếu J=1, K=0 và hiện tại Q đang bằng 0 (tức Q̄ = 1), nhánh J hội đủ cả ba mức 1 (J=1, Clock=1, Q̄=1) nên xuất 0 ép Q sáng lên 1. Ngược lại nếu J=0, K=1 và Q đang bằng 1, nhánh K hội đủ ba mức 1 (K=1, Clock=1, Q=1) xuất 0 ép Q tắt về 0.",
+    "Bước 4 (Khi J = 1, K = 1 và giữ Clock = 1 → Tự đảo & Hiện tượng lật loạn Race-around): Nhờ hai dây phản hồi Q̄ và Q luôn trái dấu, nhánh nào đang nhận mức 1 sẽ mở ra lật Q sang trạng thái ngược lại. NHƯNG vì Hình 1 là mạch chốt nhạy mức cao (không có chân S, R và không chặn theo sườn xung), ngay khi Q vừa lật từ 0 lên 1 chỉ sau vài chục phần tỉ giây, mức 1 mới đó lại chạy theo dây phản hồi về mở nhánh K lật Q về 0, rồi lại lật lên 1 hàng triệu lần mỗi giây suốt thời gian tay bạn còn giữ nút Clock = 1!"
+  ],
+  "switchTableNote": "Chú ý dòng cuối cùng (J = 1, K = 1): sự khác biệt giữa lý thuyết Flip-flop xúc phát sườn trong bảng đề và mạch Hình 1 lắp thật trên bo mạch là câu hỏi tủ thầy cực hay hỏi!",
+  "switchTable": [
+    {
+      "action": "Nhả nút Clock = 0 (J = X, K = X: gạt kiểu gì cũng được)",
+      "result": "Q và Q̄ giữ nguyên trạng thái cũ (1 đèn sáng, 1 đèn tắt không đổi).",
+      "why": "Clock = 0 khóa cả hai cổng AND ở đầu mạch, tầng chốt bắt chéo tự nuôi dữ liệu đang lưu."
+    },
+    {
+      "action": "Đặt J = 0, K = 0 → Nhấn rồi nhả nút Clock",
+      "result": "Q và Q̄ vẫn giữ nguyên trạng thái cũ (Chế độ Giữ / Hold).",
+      "why": "Cả nhánh Set (J) lẫn nhánh Reset (K) đều bằng 0 nên không bên nào phát lệnh đổi trạng thái."
+    },
+    {
+      "action": "Đặt J = 1, K = 0 → Nhấn rồi nhả nút Clock",
+      "result": "Q = 1 (LED Q sáng), Q̄ = 0 (LED Q̄ tắt) — Chế độ Đặt (Set).",
+      "why": "Nhánh J được kích hoạt ép Q lên 1 (nếu Q đã sáng sẵn từ trước thì nó tiếp tục sáng ở 1)."
+    },
+    {
+      "action": "Đặt J = 0, K = 1 → Nhấn rồi nhả nút Clock",
+      "result": "Q = 0 (LED Q tắt), Q̄ = 1 (LED Q̄ sáng) — Chế độ Xóa (Reset).",
+      "why": "Nhánh K được kích hoạt ép Q̄ lên 1 và kéo Q tắt về 0."
+    },
+    {
+      "action": "Đặt J = 1, K = 1 → Nhấn GIỮ nút Clock = 1 rồi thả tay ra",
+      "result": "Lúc đang nhấn giữ: CẢ HAI đèn LED Q và Q̄ cùng sáng mờ mờ (do lật 0↔1 quá nhanh). Lúc thả tay: 1 đèn sáng rõ, 1 đèn tắt nhưng dừng ở 0 hay 1 là HÊN XUI không đoán trước được!",
+      "why": "Mạch Hình 1 mở thông suốt lúc Clock = 1 nên bị hiện tượng đua tranh (Race-around): tín hiệu phản hồi chạy vòng tròn làm Q lật loạn liên tục cho tới đúng tích tắc tay bạn nhả nút về 0."
+    }
+  ],
+  "qa": [
+    {
+      "q": "Flip-flop J-K dùng để làm gì và nó khắc phục được nhược điểm gì của mạch chốt SR thông thường?",
+      "a": "Dạ Flip-flop J-K là phần tử nhớ 1-bit vạn năng có đủ 4 chức năng: giữ nhớ (00), đặt lên 1 (10), xóa về 0 (01) và tự đảo trạng thái (11) để làm bộ đếm hay chia tần. Nó khắc phục hoàn toàn lỗi 'trạng thái cấm' khi hai đầu vào cùng bằng 1 của chốt SR: thay vì bị lỗi cả hai đèn cùng sáng, J-K biến tổ hợp 11 thành chế độ tự lật ngược trạng thái rất hữu ích."
+    },
+    {
+      "q": "Trên Hình 1 vẽ hai cổng NAND 3 đầu vào ở bên trái, sao trên bo mạch em lại cắm con IC 74LS08 ghép với 74LS00?",
+      "a": "Dạ vì các IC thầy phát là 74LS08 và 74LS00 đều chỉ có cổng 2 đầu vào thôi ạ. Để tạo ra cổng NAND 3 đầu vào nhận (J, Clock, Q̄), em dùng 1 cổng AND của 74LS08 nhân cặp (J · Clock) trước, rồi đưa kết quả đó cùng với dây Q̄ vào 1 cổng NAND của 74LS00 ở phía sau là ra đúng phép NAND 3 biến mà chỉ tốn đúng 2 con IC rất gọn."
+    },
+    {
+      "q": "Đề bài có ghi 'hoặc chỉ sử dụng IC 74LS00 (NAND)'. Nếu thầy thu lại con 74LS08, bắt em chỉ dùng 2 con 74LS00 thì em ghép cổng NAND 3 đầu vào bằng cách nào?",
+      "a": "Dạ vẫn ghép được ngay ạ! Vì 1 cổng AND chính bằng 1 cổng NAND đi nối tiếp qua 1 cổng đảo (cổng NAND chập 2 chân vào): ở con 74LS00 thứ nhất em dùng 2 cổng NAND nhân (J, Clock) rồi dùng 2 cổng NAND còn lại làm cổng đảo để tạo ra (J · Clock) và (K · Clock), sau đó đưa sang con 74LS00 thứ hai y hệt như vừa làm với 74LS08."
+    },
+    {
+      "q": "Tại sao khi em gạt J = 1, K = 1 rồi ấn giữ nút Clock, hai bóng LED lại cùng hơi sáng lờ mờ và thả tay ra lúc thì đèn Q đậu ở sáng, lúc lại đậu ở tắt không đoán trước được?",
+      "a": "Dạ đây không phải lỗi cắm sai dây mà là hiện tượng lật loạn (đua tranh / Race-around) đặc trưng của sơ đồ Hình 1 ạ! Vì Hình 1 là chốt J-K nhạy theo mức cao (Clock = 1), trong khoảng vài phần mười giây ngón tay em giữ nút thì đầu ra Q vừa lật xong đã chạy theo dây phản hồi quay về đầu vào tự lật ngược lại hàng triệu lần mỗi giây khiến mắt thấy cả 2 đèn sáng mờ, thả tay ra trúng nhịp nào thì nó dừng ngẫu nhiên ở nhịp đó."
+    },
+    {
+      "q": "Muốn triệt tiêu hoàn toàn hiện tượng lật loạn đó để mỗi lần bấm Clock khi J = K = 1 đèn chỉ lật đúng 1 phát dứt khoát thì người ta làm thế nào?",
+      "a": "Dạ trong thực tế người ta nâng cấp từ mạch chốt nhạy mức (Hình 1) lên Flip-flop J-K cấu trúc Chính–Phụ (Master–Slave) hoặc loại chỉ bắt đúng khoảnh khắc sườn xung (như trong IC đúc sẵn 74LS76 hay 74LS73). Khi đó cửa nhận đầu vào và cửa xuất đầu ra không bao giờ mở thông cùng một lúc nên tín hiệu phản hồi không thể chạy vòng tròn gây lật loạn được."
+    },
+    {
+      "q": "Hai sợi dây phản hồi dài từ Q và Q̄ phải cắm về nhánh nào? Nếu em cắm nhầm đổi chéo (lấy Q vòng về nhánh J và lấy Q̄ vòng về nhánh K) thì mạch bị sao?",
+      "a": "Dạ chuẩn của nó là phải bắt chéo tên: đầu ra ngược Q̄ (chân 11) vòng về nhánh J (chân 2), còn đầu ra thuận Q (chân 8) vòng về nhánh K (chân 5). Nếu cắm nhầm Q về J và Q̄ về K thì mạch sẽ bị tự khóa chết cứng luôn: giả sử ban đầu Q = 0 thì nhánh J nhận Q = 0 nên bị khóa không bao giờ Set lên 1 được, mà giả sử Q = 1 thì nhánh K nhận Q̄ = 0 nên cũng không bao giờ Reset về 0 được!"
+    },
+    {
+      "q": "Nếu một trong hai sợi dây phản hồi đó bị tuột hở ra khỏi lỗ cắm (ví dụ tuột dây Q ở chân 5 của 74LS00) thì gạt công tắc nào sẽ lộ lỗi?",
+      "a": "Dạ khi gạt J = 1, K = 1 rồi bấm Clock sẽ lộ lỗi ngay lập tức! Vì chân 5 của 74LS00 bị hở tự biến thành mức 1 cố định, nên nếu lúc đó Q đang bằng 0 (Q̄ = 1) thì cả nhánh J lẫn nhánh K đều có đủ mức 1, làm cả hai cổng NAND cùng xuất ra 0 đẩy tầng chốt vào trạng thái cấm (cả hai đèn Q và Q̄ cùng sáng rực một lúc)."
+    },
+    {
+      "q": "Lắp mạch xong, thử J = 1, K = 0 bấm Clock mà đèn Q cứ trơ ra không chịu sáng lên 1, em kiểm tra gì trước?",
+      "a": "Dạ em đo theo đúng đường đi của nhánh J từ trái sang phải: một là ấn giữ nút Clock đo chân 2 của 74LS08 xem đã lên đủ +5V chưa; hai là đo đầu ra chân 3 của 74LS08 (khi J=1, Clock=1 phải đạt ~4V); ba là kiểm tra sợi dây phản hồi vào chân 2 của 74LS00 xem đã nối đúng từ chân 11 (Q̄) chưa hay cắm nhầm sang chân 8 (Q)."
+    },
+    {
+      "q": "Từ mạch Flip-flop J-K này, làm sao biến nhanh thành Flip-flop T (chia đôi tần số) hoặc biến lại thành Flip-flop D như Bài 13.1?",
+      "a": "Dạ rất dễ ạ: muốn biến thành Flip-flop T (Toggle) em chỉ cần nối chập hai đầu vào J và K lại làm một dây chung T (khi T = 0 thì giữ nguyên, T = 1 thì tự đảo). Còn muốn biến thành Flip-flop D giống Bài 13.1 thì em đưa dữ liệu D vào chân J, rồi lấy D đi qua 1 cổng đảo NOT (74LS04) đưa vào chân K để J và K luôn ngược nhau."
+    }
+  ],
+  "docs": [
+    {
+      "label": "Đề thi gốc Bài 13.2 (De_thi_cuoi_ky_IT2140.pdf - Trang 9)",
+      "url": "De_thi_cuoi_ky_IT2140.pdf#page=9"
+    },
+    {
+      "label": "Tài liệu đầy đủ + Bảng đấu chân Bài 13.2 (TaiLieu.pdf - Trang 95)",
+      "url": "TaiLieu.pdf#page=95"
+    },
+    {
+      "label": "Tài liệu rút gọn có ảnh Tinkercad Bài 13.2 (TL2.pdf - Trang 68)",
+      "url": "TL2.pdf#page=68"
+    },
+    {
+      "label": "File Word gốc (Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx)",
+      "url": "Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx"
+    }
+  ]
+}
