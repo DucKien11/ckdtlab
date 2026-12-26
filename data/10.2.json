@@ -1,0 +1,156 @@
+{
+  "id": "10.2",
+  "title": "Bài 10.2. Mạch cộng đầy đủ 1-bit",
+  "shortTitle": "Mạch cộng đầy đủ 1-bit",
+  "summary": "Mạch này (Full Adder - bộ cộng đầy đủ) cộng 3 bit nhị phân cùng lúc gồm hai số hạng A, B và số nhớ từ hàng trước Cin, cho ra bit tổng S (Sum) và bit nhớ sang hàng sau Cout (Carry out). Phần sau của đề bắt buộc tháo hết LED, chỉ dùng 1 máy tạo xung vuông và 1 máy hiện sóng (oscilloscope) để kiểm tra mạch.",
+  "components": [
+    {
+      "name": "IC 74LS86 (4 cổng XOR - dùng 2 cổng)",
+      "role": "Tính phép cộng không nhớ để tìm ra bit tổng S = A ⊕ B ⊕ Cin.",
+      "why": "Cổng XOR (cộng loại trừ) hoạt động như bộ đếm số lẻ: hai đầu vào khác nhau (một 0, một 1) thì xuất ra 1, giống nhau (cùng 0 hoặc cùng 1) thì xuất ra 0. Ghép 2 cổng XOR nối tiếp sẽ cho S = 1 khi trong 3 đầu vào A, B, Cin có lẻ số 1 (1 hoặc 3 bit bằng 1).",
+      "pins": [
+        "Nguồn & Đất: Chân 14 nối +5V (VCC), Chân 7 nối đất 0V (GND). Tuyệt đối không cấp nhầm 15V làm cháy IC!",
+        "Cổng XOR 1 (tính tổng tạm A ⊕ B): Chân 1 nhận A, Chân 2 nhận B → Chân 3 xuất ra (A ⊕ B).",
+        "Cổng XOR 2 (tính tổng cuối S): Chân 4 nối từ chân 3 của chính 74LS86, Chân 5 nhận Cin → Chân 6 xuất ra tổng S."
+      ]
+    },
+    {
+      "name": "IC 74LS08 (4 cổng AND - dùng 2 cổng)",
+      "role": "Bắt hai trường hợp sinh ra số nhớ: khi cả A và B cùng bằng 1, hoặc khi (A ⊕ B) và Cin cùng bằng 1.",
+      "why": "Cổng AND (phép nhân logic) chỉ xuất mức 1 khi CẢ HAI đầu vào cùng bằng 1, đúng với quy tắc cộng nhị phân 1 + 1 = 0 nhớ 1.",
+      "pins": [
+        "Nguồn & Đất: Chân 14 nối +5V (VCC), Chân 7 nối 0V (GND).",
+        "Cổng AND 1 (tính A · B): Chân 1 nối chung vào A, Chân 2 nối chung vào B → Chân 3 xuất ra (A · B).",
+        "Cổng AND 2 (tính Cin · (A ⊕ B)): Chân 4 nối vào chân 3 của 74LS86 (lấy A ⊕ B), Chân 5 nối chung vào Cin → Chân 6 xuất ra Cin · (A ⊕ B)."
+      ]
+    },
+    {
+      "name": "IC 74LS32 (4 cổng OR - dùng 1 cổng)",
+      "role": "Gộp hai đường báo nhớ từ 2 cổng AND lại thành 1 đầu ra số nhớ cuối cùng Cout.",
+      "why": "Cổng OR (phép cộng logic) xuất ra 1 chỉ cần ít nhất một trong hai đầu vào bằng 1: hễ nửa cộng đầu sinh nhớ hoặc nửa cộng sau sinh nhớ thì Cout đều phải bằng 1.",
+      "pins": [
+        "Nguồn & Đất: Chân 14 nối +5V (VCC), Chân 7 nối 0V (GND).",
+        "Cổng OR 1: Chân 1 nối từ chân 3 của 74LS08, Chân 2 nối từ chân 6 của 74LS08 → Chân 3 xuất ra Cout."
+      ]
+    },
+    {
+      "name": "3 công tắc/nút bấm, 3 trở 10 kΩ, 5 LED & 5 trở 330 Ω (Phần kiểm tra tĩnh)",
+      "role": "Tạo mức 0/1 cho A, B, Cin và báo sáng mức logic của 3 đầu vào + 2 đầu ra S, Cout.",
+      "why": "Điện trở 10 kΩ kéo chân đầu vào xuống 0V khi nhả nút bấm (vì IC 74LS để chân hở sẽ tự nhận là mức 1!). Điện trở 330 Ω cản dòng bảo vệ LED không cháy khi chân IC xuất +5V.",
+      "pins": [
+        "Nếu dùng nút bấm 2 chân: Một chân nút nối +5V, chân kia nối vào chân IC đồng thời nối qua trở 10 kΩ xuống GND. (Nếu dùng công tắc gạt 3 chân: chân giữa vào IC, 2 chân bìa nối +5V và GND).",
+        "Đấu LED: Từ điểm cần đo → qua trở 330 Ω → chân dài (Anode +) của LED; chân ngắn (Cathode -) nối xuống GND. (Khi chuyển sang đo sóng ở yêu cầu 3 thì RÚT HẾT LED RA!)."
+      ]
+    },
+    {
+      "name": "1 Máy tạo xung vuông & 1 Máy hiện sóng Oscilloscope (Yêu cầu 3 - KHÔNG DÙNG LED)",
+      "role": "Phát chuỗi xung 0V–5V thay đổi liên tục vào 1 đầu vào và vẽ đồ thị sóng của S, Cout lên màn hình để kiểm chứng đủ 8 dòng bảng thật.",
+      "why": "Chỉ có 1 máy tạo xung trong khi mạch có 3 đầu vào, nên ta giữ cố định 2 đầu A, B ở 4 tổ hợp tĩnh (00, 01, 10, 11) và cắm máy tạo xung vào đầu còn lại là Cin (làm Cin tự quét liên tục 0 → 1 → 0 → 1). Phải tháo LED vì LED hút dòng mạnh làm sụt áp mức cao của IC 74LS khiến sóng bị méo.",
+      "pins": [
+        "Máy tạo xung: Chỉnh sóng vuông TTL từ 0V đến +5V (tần số khoảng 1 kHz; Vpp = 5V, DC Offset = +2,5V — không để sóng âm!). Kẹp dây đỏ vào Cin (chân 5 của 74LS86 & 74LS08), kẹp dây đen vào GND chung.",
+        "Giữ cố định A và B: Lần lượt gạt công tắc (hoặc cắm dây thẳng vào GND / +5V) cho A, B qua 4 cặp: (0,0), (0,1), (1,0), (1,1).",
+        "Máy hiện sóng (Oscilloscope): Kẹp mass các que đo vào GND. Kênh CH1 kẹp vào Cin để làm sóng gốc so sánh; Kênh CH2 lần lượt kẹp vào S (chân 6 của 74LS86) rồi chuyển sang Cout (chân 3 của 74LS32)."
+      ]
+    }
+  ],
+  "howItWorks": [
+    "Bước 1 (Nửa cộng đầu tính A + B): Hai tín hiệu A và B cùng đi vào cổng XOR 1 (chân 1, 2 của 74LS86) và cổng AND 1 (chân 1, 2 của 74LS08). Nếu A khác B thì XOR 1 ra tổng tạm bằng 1; nếu cả A và B cùng bằng 1 thì AND 1 báo nhớ sớm bằng 1.",
+    "Bước 2 (Nửa cộng sau cộng thêm Cin): Tổng tạm (A ⊕ B) từ chân 3 của 74LS86 chạy tiếp sang cổng XOR 2 (chân 4) và cổng AND 2 (chân 4 của 74LS08) để gặp Cin (ở chân 5). Chân 6 của 74LS86 xuất ra bit tổng cuối cùng S: hễ tổng số bit 1 trong (A, B, Cin) là lẻ (1 hoặc 3) thì S = 1.",
+    "Bước 3 (Gộp số nhớ ra Cout): Hai kết quả từ AND 1 (chân 3 của 74LS08) và AND 2 (chân 6 của 74LS08) chụm vào cổng OR (chân 1, 2 của 74LS32). Hễ có từ 2 bit đầu vào bằng 1 trở lên thì chân 3 của 74LS32 bật Cout = 1.",
+    "Bước 4 (Kiểm tra bằng sóng không dùng LED): Tháo hết LED ra, cấp xung vuông 0V–5V vào Cin và giữ tĩnh A, B. Nhìn màn hình máy hiện sóng: tùy theo cặp A, B đang gạt mà sóng S sẽ chạy giống hệt Cin hoặc lật ngược đỉnh-đáy so với Cin, còn Cout sẽ nằm bẹp ở 0V, chạy giống Cin, hoặc treo thẳng ở +5V."
+  ],
+  "switchTableNote": "Bảng dưới bao gồm cả 2 phần kiểm tra trong đề thi: Phần 1 quan sát LED với 8 tổ hợp công tắc (0 + 0 + 0 đến 1 + 1 + 1), và Phần 2 tháo LED, cắm xung vuông 0V–5V vào Cin để đọc dạng sóng S, Cout trên máy hiện sóng.",
+  "switchTable": [
+    {
+      "action": "[Phần LED] A B Cin = 0 0 0",
+      "result": "Cout = 0 (LED tắt), S = 0 (LED tắt).",
+      "why": "0 + 0 + 0 = 0 (nhị phân 00): tổng bằng 0, không có nhớ."
+    },
+    {
+      "action": "[Phần LED] A B Cin = 0 0 1, hoặc 0 1 0, hoặc 1 0 0 (chỉ có 1 bit bằng 1)",
+      "result": "Cout = 0 (LED tắt), S = 1 (LED sáng).",
+      "why": "Tổng bằng 1 (nhị phân 01): có lẻ (1) đầu vào bằng 1 nên S = 1, chưa đủ 2 bit 1 nên Cout = 0."
+    },
+    {
+      "action": "[Phần LED] A B Cin = 0 1 1, hoặc 1 0 1, hoặc 1 1 0 (có đúng 2 bit bằng 1)",
+      "result": "Cout = 1 (LED sáng), S = 0 (LED tắt).",
+      "why": "1 + 1 = 2 (nhị phân 10): viết 0 ở S, nhớ 1 sang Cout."
+    },
+    {
+      "action": "[Phần LED] A B Cin = 1 1 1 (cả 3 bit đều bằng 1)",
+      "result": "Cout = 1 (LED sáng), S = 1 (LED sáng).",
+      "why": "1 + 1 + 1 = 3 (nhị phân 11): viết 1 ở S, nhớ 1 sang Cout."
+    },
+    {
+      "action": "[Phần Đo Sóng - Tháo LED] Giữ cố định A = 0, B = 0; cấp xung vuông 0–5V vào Cin",
+      "result": "Sóng S: Xung vuông CÙNG PHA (lên xuống giống hệt Cin). Sóng Cout: Đường thẳng nằm ngang ở 0V.",
+      "why": "Khi A=0, B=0 thì S = 0 ⊕ 0 ⊕ Cin = Cin (bám theo Cin), còn Cout = 0 + Cin·0 = 0 mãi mãi."
+    },
+    {
+      "action": "[Phần Đo Sóng - Tháo LED] Giữ cố định A = 0, B = 1 (hoặc A = 1, B = 0); cấp xung vuông vào Cin",
+      "result": "Sóng S: Xung vuông NGƯỢC PHA với Cin (Cin lên 5V thì S xuống 0V). Sóng Cout: Xung vuông CÙNG PHA với Cin.",
+      "why": "Lúc này A ⊕ B = 1 nên S = 1 ⊕ Cin = Cin đảo (ngược pha), còn Cout = 0 + Cin·1 = Cin (cùng pha)."
+    },
+    {
+      "action": "[Phần Đo Sóng - Tháo LED] Giữ cố định A = 1, B = 1; cấp xung vuông vào Cin",
+      "result": "Sóng S: Xung vuông CÙNG PHA với Cin. Sóng Cout: Đường thẳng nằm ngang ở mức cao (~3,5V–5V).",
+      "why": "Lúc này A·B = 1 và A ⊕ B = 0 nên S = 0 ⊕ Cin = Cin (cùng pha), còn Cout = 1 + 0 = 1 luôn ở mức cao."
+    }
+  ],
+  "qa": [
+    {
+      "q": "Mạch cộng đầy đủ 1-bit (Full Adder) này để làm gì, nó khác mạch cộng bán phần (Half Adder) ở chỗ nào?",
+      "a": "Dạ mạch này dùng để cộng hai bit A, B kèm theo cả bit nhớ Cin từ hàng thấp chuyển sang, tạo ra tổng S và nhớ mới Cout. Khác với mạch cộng bán phần chỉ cộng được 2 bit (không có chỗ nhận nhớ Cin), mạch cộng đầy đủ nhận được số nhớ đầu vào nên mới ghép nối tiếp nhiều mạch lại để cộng các số 4-bit, 8-bit trong máy tính được ạ."
+    },
+    {
+      "q": "Chỉ có 1 máy tạo xung vuông và 1 máy hiện sóng, không được dùng LED, em làm thế nào để kiểm tra hết cả 8 dòng bảng thật?",
+      "a": "Dạ em tháo hết LED ra, kẹp máy tạo xung vuông 0V–5V vào chân Cin, còn hai đầu A và B em giữ cố định lần lượt qua 4 cặp tĩnh là 00, 01, 10 và 11. Ở mỗi cặp A, B thì xung Cin tự động chạy cả mức 0 lẫn mức 1 (4 cặp × 2 mức = đủ 8 dòng bảng thật), em chỉ cần so trên máy hiện sóng xem S và Cout cùng pha, ngược pha hay là đường thẳng 0V/5V so với Cin."
+    },
+    {
+      "q": "Tại sao khi đo bằng máy tạo xung và máy hiện sóng, đề lại bắt buộc không được gắn LED ở đầu ra?",
+      "a": "Dạ vì các IC họ 74LS cấp dòng ở mức cao khá yếu. Nếu vẫn gắn LED ở chân ra, dòng điện chảy qua LED làm sụt điện áp mức 1 của IC từ khoảng 3,5–4V tụt xuống chỉ còn hơn 2V, khiến biên độ sóng vuông trên máy hiện sóng bị lùn đi và méo dạng ạ."
+    },
+    {
+      "q": "Nếu đang giữ A = 1, B = 0 và cấp xung vuông vào Cin, bây giờ thầy gạt B lên 1 luôn (thành A = 1, B = 1) thì hai đường sóng S và Cout trên màn hình đổi thế nào?",
+      "a": "Dạ đường sóng S đang ngược pha với Cin sẽ lật lại thành cùng pha với Cin, vì tổng A ⊕ B đổi từ 1 về 0. Còn đường sóng Cout đang nhấp nhô cùng pha với Cin sẽ biến ngay thành một đường thẳng nằm ngang ở mức cao (~4–5V), vì khi cả A và B đều bằng 1 thì luôn luôn có nhớ bất chấp Cin bằng 0 hay 1."
+    },
+    {
+      "q": "Tại sao khi em dùng nút bấm 2 chân cho đầu vào A mà quên lắp điện trở 10 kΩ nối xuống đất thì chưa bấm nút mạch đã coi A = 1 rồi?",
+      "a": "Dạ vì cấu tạo bên trong của họ IC TTL 74LS luôn tự hiểu một chân đầu vào bị để hở (thả nổi) là mức logic 1. Khi chưa ấn nút, dây nối lên +5V bị ngắt, nếu không có con trở 10 kΩ kéo chân IC xuống 0V thì chân đó bị lơ lửng nên mạch lúc nào cũng nhận A = 1."
+    },
+    {
+      "q": "Nếu thầy rút con IC 74LS32 (cổng OR) ra và bắt em dùng luôn cổng XOR còn dư trong con 74LS86 để tính Cout thì mạch chạy đúng hay sai?",
+      "a": "Dạ vẫn chạy đúng 100% ạ! Cổng OR và cổng XOR chỉ khác nhau duy nhất khi cả hai đầu vào cùng bằng 1, nhưng hai nhánh đưa vào tính nhớ là (A·B) và Cin·(A ⊕ B) không bao giờ cùng bằng 1 một lúc được (vì nếu A·B = 1 tức A=B=1 thì A ⊕ B bắt buộc bằng 0). Cách này còn giúp tiết kiệm hẳn 1 con IC 74LS32 trên bo mạch."
+    },
+    {
+      "q": "Nếu dây nối từ chân 3 của 74LS86 sang chân 4 của 74LS08 bị tuột ra (hở chân 4 của 74LS08) thì đầu ra nào bị sai?",
+      "a": "Dạ tổng S vẫn đúng nguyên vì dây vào cổng XOR thứ hai không bị đứt, nhưng số nhớ Cout sẽ bị sai! Cụ thể chân 4 của 74LS08 bị hở sẽ tự nhận mức 1, làm cổng AND thứ hai luôn xuất ra bằng Cin; nên ở tổ hợp A=0, B=0, Cin=1 đáng lẽ không có nhớ thì Cout lại báo sáng nhầm lên 1."
+    },
+    {
+      "q": "Lắp mạch xong, bật nguồn 5V lên thấy tổng S sáng tắt đúng nhưng đèn Cout cứ tối đen ở mọi tổ hợp, em kiểm tra gì trước?",
+      "a": "Dạ em kiểm tra ngay 3 điểm ở tầng cuối: một là con IC 74LS32 đã nối đủ chân 14 lên +5V và chân 7 xuống GND chưa; hai là LED Cout có bị cắm ngược chân dài/ngắn hoặc cắm nhầm điện trở 10 kΩ thay vì 330 Ω không; ba là đo thẳng chân 3 của 74LS32 khi đặt A=1, B=1 xem IC đã xuất điện áp cao ra chưa."
+    },
+    {
+      "q": "Muốn mở rộng mạch cộng 1-bit này để cộng được hai số nhị phân 4-bit (như ở Bài 12.1) thì ghép thế nào?",
+      "a": "Dạ em lắp 4 bộ cộng đầy đủ 1-bit giống hệt nhau xếp nối tiếp từ bit thấp (hàng đơn vị) đến bit cao. Chân Cout (nhớ ra) của bộ đứng trước sẽ nối thẳng sang chân Cin (nhớ vào) của bộ đứng kế tiếp, riêng chân Cin đầu tiên nối xuống 0V (hoặc dùng để cộng thêm 1 khi làm phép trừ bù 2)."
+    }
+  ],
+  "docs": [
+    {
+      "label": "Đề thi gốc Bài 10.2 (De_thi_cuoi_ky_IT2140.pdf - Trang 3)",
+      "url": "De_thi_cuoi_ky_IT2140.pdf#page=3"
+    },
+    {
+      "label": "Tài liệu đầy đủ + Bảng đấu chân Bài 10.2 (TaiLieu.pdf - Trang 31)",
+      "url": "TaiLieu.pdf#page=31"
+    },
+    {
+      "label": "Tài liệu rút gọn có ảnh Tinkercad Bài 10.2 (TL2.pdf - Trang 24)",
+      "url": "TL2.pdf#page=24"
+    },
+    {
+      "label": "File Word gốc (Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx)",
+      "url": "Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx"
+    }
+  ]
+}
