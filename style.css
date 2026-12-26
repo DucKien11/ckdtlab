@@ -42,7 +42,7 @@ body {
 }
 
 .container {
-  max-width: 960px;
+  max-width: 980px;
   margin: 0 auto;
   padding: 16px;
 }
@@ -58,7 +58,7 @@ body {
 }
 
 .topbar-inner {
-  max-width: 960px;
+  max-width: 980px;
   margin: 0 auto;
   padding: 10px 14px;
   display: flex;
@@ -215,7 +215,7 @@ body {
   padding: 4px 8px;
 }
 
-/* TRANG CHỦ: HERO + 12 NÚT TO */
+/* TRANG CHỦ: HERO + SO SÁNH 2 ĐỀ + SẮP XẾP ĐỘ KHÓ */
 .hero-box {
   background: var(--surface);
   border-radius: var(--radius);
@@ -225,6 +225,15 @@ body {
   border: 1px solid var(--border-light);
 }
 
+.hero-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
 .hero-box h1 {
   font-size: 1.35rem;
   margin-bottom: 4px;
@@ -232,14 +241,104 @@ body {
 
 .hero-box p {
   color: var(--text-muted);
+  font-size: 0.94rem;
+}
+
+/* COMPARE 2 DRAWN TICKETS */
+.compare-box {
+  background: #eff6ff;
+  border: 2px solid #93c5fd;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.compare-title {
+  font-weight: 800;
   font-size: 0.95rem;
+  color: var(--primary-hover);
+  margin-bottom: 10px;
+}
+
+.compare-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.select-input {
+  flex: 1;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 9px 10px;
+  border: 1.5px solid var(--primary);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  min-width: 0;
+}
+
+.compare-vs {
+  font-weight: 900;
+  font-size: 0.85rem;
+  color: var(--primary);
+  padding: 0 2px;
+}
+
+.compare-result {
+  background: #fff;
+  border-radius: 8px;
+  padding: 12px;
+  border: 1px solid #bfdbfe;
+  font-size: 0.93rem;
+}
+
+.compare-winner-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.compare-winner-text {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #15803d;
+}
+
+.compare-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.compare-col {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+  font-size: 0.86rem;
+}
+
+.compare-col.is-recommended {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.search-bar-wrap {
   margin-bottom: 12px;
 }
 
 .search-input {
   width: 100%;
   font-size: 1rem;
-  padding: 12px 14px;
+  padding: 11px 14px;
   border: 2px solid var(--border);
   border-radius: 10px;
   outline: none;
@@ -249,9 +348,63 @@ body {
   border-color: var(--primary);
 }
 
+/* SORT & FILTER CHIPS */
+.controls-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sort-group,
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.control-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+
+.chip-btn,
+.tier-filter-btn {
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: #f8fafc;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.chip-btn:hover,
+.tier-filter-btn:hover {
+  border-color: var(--primary);
+}
+
+.chip-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.tier-filter-btn.active {
+  background: #0f172a;
+  color: #fff;
+  border-color: #0f172a;
+}
+
+/* LESSON GRID & DIFFICULTY CARDS */
 .lesson-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
   gap: 12px;
 }
 
@@ -263,11 +416,10 @@ body {
   background: var(--surface);
   border: 2px solid var(--border);
   border-radius: var(--radius);
-  padding: 16px 18px;
+  padding: 15px 16px;
   cursor: pointer;
   box-shadow: var(--shadow);
   transition: border-color 0.15s, background 0.15s, transform 0.08s;
-  min-height: 98px;
 }
 
 .lesson-card-btn:hover {
@@ -276,15 +428,23 @@ body {
 }
 
 .lesson-card-btn:active {
-  transform: scale(0.985);
+  transform: scale(0.988);
 }
 
-.lesson-card-btn.is-ready {
-  border-left: 6px solid var(--primary);
+.lesson-card-btn.tier-easy {
+  border-left: 6px solid #16a34a;
 }
 
-.lesson-card-btn.is-pending {
-  opacity: 0.82;
+.lesson-card-btn.tier-medium {
+  border-left: 6px solid #eab308;
+}
+
+.lesson-card-btn.tier-hard {
+  border-left: 6px solid #f97316;
+}
+
+.lesson-card-btn.tier-very_hard {
+  border-left: 6px solid #dc2626;
 }
 
 .lesson-card-top {
@@ -292,37 +452,95 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
   margin-bottom: 6px;
 }
 
 .lesson-card-num {
-  font-size: 1.25rem;
+  font-size: 1.22rem;
   font-weight: 800;
   color: var(--primary);
 }
 
-.lesson-card-tag {
-  font-size: 0.76rem;
-  font-weight: 700;
-  padding: 2px 8px;
+.diff-pill {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 3px 9px;
   border-radius: 999px;
+  white-space: nowrap;
 }
 
-.tag-ready {
-  background: var(--primary-soft);
-  color: var(--primary);
+.diff-easy {
+  background: #dcfce7;
+  color: #166534;
 }
 
-.tag-pending {
-  background: #f1f5f9;
-  color: var(--text-muted);
+.diff-medium {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+.diff-hard {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.diff-very_hard {
+  background: #fee2e2;
+  color: #991b1b;
 }
 
 .lesson-card-name {
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 1.04rem;
+  font-weight: 800;
   color: var(--text);
   line-height: 1.35;
+  margin-bottom: 10px;
+}
+
+.diff-metrics {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.82rem;
+}
+
+.diff-metric-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.metric-label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.metric-dots {
+  font-family: monospace;
+  font-size: 0.92rem;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.dots-1, .dots-2 { color: #16a34a; }
+.dots-3 { color: #ca8a04; }
+.dots-4 { color: #ea580c; }
+.dots-5 { color: #dc2626; }
+
+.lesson-card-tip {
+  margin-top: 7px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* TRANG BÀI HỌC */
@@ -339,7 +557,16 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
   margin-bottom: 6px;
+}
+
+.lesson-badges-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .lesson-num-badge {
@@ -354,6 +581,26 @@ body {
 .lesson-main-title {
   font-size: 1.4rem;
   line-height: 1.3;
+  margin-bottom: 12px;
+}
+
+.lesson-diff-detail {
+  background: #f8fafc;
+  border: 1.5px solid var(--border-light);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lesson-diff-tip {
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+  color: var(--primary-hover);
+  font-weight: 700;
 }
 
 /* STICKY JUMP BAR */
@@ -435,16 +682,6 @@ body {
   font-weight: 500;
 }
 
-.hint-banner {
-  background: #f8fafc;
-  border: 1px dashed var(--border);
-  color: var(--text-muted);
-  font-size: 0.88rem;
-  padding: 9px 12px;
-  border-radius: 8px;
-  margin-bottom: 12px;
-}
-
 /* CIRCUIT MEDIA (IMAGES + TINKERCAD EMBED) */
 .circuit-media-wrap {
   display: flex;
@@ -507,12 +744,46 @@ body {
 }
 
 .empty-circuit-box {
-  padding: 24px 16px;
+  padding: 22px 16px;
   text-align: center;
   background: #f8fafc;
   border: 2px dashed var(--border);
   border-radius: 10px;
   color: var(--text-muted);
+}
+
+/* DROP ZONE & INLINE TOKEN */
+.drop-zone {
+  border: 2px dashed #93c5fd;
+  background: #f8fbff;
+  border-radius: 10px;
+  padding: 10px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.drop-zone.drag-over {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.drop-zone-hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.inline-token-box {
+  margin-top: 14px;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.phone-sync-box {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
 }
 
 /* COMPONENTS LIST */
@@ -753,7 +1024,7 @@ body {
 .modal-card {
   background: var(--surface);
   width: 100%;
-  max-width: 580px;
+  max-width: 600px;
   max-height: 92vh;
   border-radius: 14px;
   display: flex;
@@ -804,17 +1075,18 @@ body {
   display: block;
   font-weight: 700;
   margin-bottom: 6px;
-  font-size: 0.95rem;
+  font-size: 0.93rem;
 }
 
 .text-input,
 .file-input {
   width: 100%;
   font-family: inherit;
-  font-size: 0.96rem;
-  padding: 10px 12px;
+  font-size: 0.95rem;
+  padding: 9px 12px;
   border: 1.5px solid var(--border);
   border-radius: 8px;
+  background: #fff;
 }
 
 .text-input:focus {
@@ -823,7 +1095,7 @@ body {
 }
 
 .form-help {
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
   margin-top: 5px;
 }
@@ -831,13 +1103,13 @@ body {
 .divider {
   border: 0;
   border-top: 1px solid var(--border-light);
-  margin: 16px 0;
+  margin: 14px 0;
 }
 
 .alert {
   padding: 10px 12px;
   border-radius: 8px;
-  font-size: 0.9rem;
+  font-size: 0.89rem;
   font-weight: 600;
   margin-bottom: 12px;
 }
@@ -856,7 +1128,7 @@ body {
 
 .thumbs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
   gap: 10px;
   margin-top: 10px;
 }
@@ -976,16 +1248,11 @@ body {
     font-size: 1rem;
   }
 
-  /* Khi đang ở trang bài học (nút Menu hiện ra), ẩn tên CKDTLAB để không bị tràn ngang trên màn hình hẹp */
   .topbar-inner:has(#btnBackMenu:not(.hidden)) .brand {
     display: none;
   }
 
-  .btn-back {
-    padding: 7px 10px;
-    font-size: 0.84rem;
-  }
-
+  .btn-back,
   #btnOpenSettings {
     padding: 7px 10px;
     font-size: 0.84rem;
@@ -996,39 +1263,19 @@ body {
     padding: 3px 7px;
   }
 
-  .lesson-card-top {
-    gap: 4px;
-    flex-wrap: wrap;
-  }
-
-  .lesson-card-num {
-    font-size: 1.08rem;
-  }
-
-  .lesson-card-tag {
-    font-size: 0.7rem;
-    padding: 2px 6px;
-  }
-
   .lesson-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr;
     gap: 10px;
   }
 
-  .lesson-card-btn {
-    padding: 13px;
-    min-height: 92px;
-  }
-
-  .lesson-card-name {
-    font-size: 0.95rem;
+  .compare-grid-2 {
+    grid-template-columns: 1fr;
   }
 
   .tinkercad-iframe {
     height: 300px;
   }
 
-  /* Chuyển bảng 3 cột sang dạng thẻ dễ đọc trên điện thoại nhỏ */
   .data-table {
     min-width: 0;
   }
