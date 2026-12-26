@@ -7,29 +7,35 @@
     BRANCH: "main"
   };
 
-  // Lưu trong trình duyệt người dùng (localStorage), tuyệt đối không ghi token vào code/repo
+  // Nếu bạn deploy file worker-relay.js lên Cloudflare Workers, điền URL vào đây để mọi người dùng vào web đều up thẳng lên GitHub mà không cần nhập Token
+  const SHARED_RELAY_URL = "";
+
   const STORAGE_KEYS = {
+    THEME: "ckdtlab_theme",
     TOKEN: "ckdtlab_gh_token",
     OWNER: "ckdtlab_gh_owner",
     REPO: "ckdtlab_gh_repo",
     BRANCH: "ckdtlab_gh_branch",
+    RELAY: "ckdtlab_relay_url",
     LOCAL_CIRCUITS: "ckdtlab_local_circuits_v2",
     SORT_MODE: "ckdtlab_sort_mode"
   };
 
-  const RUNTIME_CACHE_NAME = "ckdtlab-runtime-v3";
+  const RUNTIME_CACHE_NAME = "ckdtlab-runtime-v4";
 
   let lessonsIndex = [];
   let circuitsMap = {};
   let currentLessonId = null;
 
-  // Trạng thái sắp xếp & lọc độ khó trên trang chủ (mặc định xếp hợp lý từ Dễ → Khó)
   let currentSortMode = localStorage.getItem(STORAGE_KEYS.SORT_MODE) || "rank";
   let currentTierFilter = "all";
 
-  // Giữ lại file người dùng vừa chọn kể cả khi lưu lỗi
+  // Trạng thái trong modal cập nhật mạch: tách riêng ảnh gỡ bỏ và cờ gỡ link Tinkercad để KHÔNG bắt người dùng dán lại link cũ khi chỉ up ảnh
   let pendingUploadFiles = [];
+  let removedExistingImages = new Set();
   let draftExistingImages = [];
+  let draftExistingTinkercadId = "";
+  let explicitlyRemovedTinkercad = false;
 
   let currentZoomPercent = 100;
 
@@ -38,10 +44,14 @@
     lessonView: document.getElementById("lessonView"),
     lessonGrid: document.getElementById("lessonGrid"),
     quickSearchInput: document.getElementById("quickSearchInput"),
+
+    btnThemeToggle: document.getElementById("btnThemeToggle"),
     btnToggleCompare: document.getElementById("btnToggleCompare"),
     compareBox: document.getElementById("compareBox"),
-    pickLessonA: document.getElementById("pickLessonA"),
-    pickLessonB: document.getElementById("pickLessonB"),
+    btnClearCompareInputs: document.getElementById("btnClearCompareInputs"),
+    inputLessonA: document.getElementById("inputLessonA"),
+    inputLessonB: document.getElementById("inputLessonB"),
+    lessonsDatalist: document.getElementById("lessonsDatalist"),
     compareResult: document.getElementById("compareResult"),
 
     btnBackMenu: document.getElementById("btnBackMenu"),
@@ -86,6 +96,9 @@
     pendingFilesPreview: document.getElementById("pendingFilesPreview"),
     existingImagesGroup: document.getElementById("existingImagesGroup"),
     existingImagesList: document.getElementById("existingImagesList"),
+    currentTcStatus: document.getElementById("currentTcStatus"),
+    currentTcText: document.getElementById("currentTcText"),
+    btnRemoveExistingTc: document.getElementById("btnRemoveExistingTc"),
     tinkercadInput: document.getElementById("tinkercadInput"),
     inlineTokenBox: document.getElementById("inlineTokenBox"),
     inlineTokenInput: document.getElementById("inlineTokenInput"),
@@ -96,30 +109,38 @@
     btnOpenSettings: document.getElementById("btnOpenSettings"),
     settingsModal: document.getElementById("settingsModal"),
     btnCloseSettingsModal: document.getElementById("btnCloseSettingsModal"),
+    ghRelayInput: document.getElementById("ghRelayInput"),
     ghOwnerInput: document.getElementById("ghOwnerInput"),
     ghRepoInput: document.getElementById("ghRepoInput"),
     ghBranchInput: document.getElementById("ghBranchInput"),
     ghTokenInput: document.getElementById("ghTokenInput"),
-    btnCopyPhoneSyncLink: document.getElementById("btnCopyPhoneSyncLink"),
     btnSaveSettings: document.getElementById("btnSaveSettings"),
     btnTestGh: document.getElementById("btnTestGh"),
     btnClearToken: document.getElementById("btnClearToken"),
     settingsAlertBox: document.getElementById("settingsAlertBox")
   };
 
-  // Nhận nhanh Token nếu mở bằng link tự đồng bộ trên điện thoại (#gh_token=...) rồi xóa khỏi URL ngay
-  function consumeUrlSetupToken() {
-    const hash = window.location.hash || "";
-    const match = hash.match(/^#gh_token=([^&]+)$/);
-    if (match) {
-      const incomingToken = decodeURIComponent(match[1]).trim();
-      if (incomingToken) {
-        localStorage.setItem(STORAGE_KEYS.TOKEN, incomingToken);
-      }
-      history.replaceState(null, "", window.location.pathname + window.location.search);
+  // ==================== CHẾ ĐỘ GIAO DIỆN TRẮNG / ĐEN ====================
+  function getCurrentTheme() {
+    return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  }
+
+  function applyTheme(theme) {
+    const valid = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", valid);
+    try {
+      localStorage.setItem(STORAGE_KEYS.THEME, valid);
+    } catch (_) {}
+    if (el.btnThemeToggle) {
+      el.btnThemeToggle.innerHTML = valid === "dark" ? "☀️ Trắng" : "🌙 Đen";
     }
   }
 
+  function toggleTheme() {
+    applyTheme(getCurrentTheme() === "dark" ? "light" : "dark");
+  }
+
+  // ==================== CONFIG & HELPERS ====================
   function detectDefaultRepoInfo() {
     const host = window.location.hostname || "";
     const pathParts = (window.location.pathname || "").split("/").filter(Boolean);
@@ -134,6 +155,7 @@
   function getGithubConfig() {
     const { detectedOwner, detectedRepo } = detectDefaultRepoInfo();
     return {
+      relayUrl: (localStorage.getItem(STORAGE_KEYS.RELAY) || SHARED_RELAY_URL || "").trim().replace(/\/+$/, ""),
       token: (localStorage.getItem(STORAGE_KEYS.TOKEN) || "").trim(),
       owner: (localStorage.getItem(STORAGE_KEYS.OWNER) || detectedOwner || DEFAULT_REPO.OWNER).trim(),
       repo: (localStorage.getItem(STORAGE_KEYS.REPO) || detectedRepo || DEFAULT_REPO.REPO).trim(),
@@ -155,9 +177,7 @@
       const map = loadLocalCircuitsOverride();
       map[lessonId] = entry;
       localStorage.setItem(STORAGE_KEYS.LOCAL_CIRCUITS, JSON.stringify(map));
-    } catch (_) {
-      // Bỏ qua nếu đầy bộ nhớ localStorage (ảnh lớn vẫn nằm trong Cache Storage)
-    }
+    } catch (_) {}
   }
 
   function removeLocalCircuitOverride(lessonId) {
@@ -179,7 +199,16 @@
       .replace(/'/g, "&#39;");
   }
 
-  // ==================== ĐÁNH GIÁ ĐỘ KHÓ & SẮP XẾP ====================
+  function stripVietnameseTones(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "D")
+      .toLowerCase();
+  }
+
+  // ==================== ĐỘ KHÓ, SẮP XẾP & CHỌN 1 TRONG 2 ====================
   function renderScoreDots(score) {
     const s = Math.max(1, Math.min(5, Number(score) || 1));
     const filled = "●".repeat(s);
@@ -200,19 +229,16 @@
   }
 
   function getSortedAndFilteredLessons(filterText = "") {
-    const keyword = filterText.trim().toLowerCase();
+    const keyword = stripVietnameseTones(filterText.trim());
     const filtered = lessonsIndex.filter((item) => {
       if (currentTierFilter !== "all" && item.tier !== currentTierFilter) {
         return false;
       }
       if (!keyword) return true;
-      return (
-        item.id.toLowerCase().includes(keyword) ||
-        item.shortTitle.toLowerCase().includes(keyword) ||
-        (item.tierLabel || "").toLowerCase().includes(keyword) ||
-        (item.wiringNote || "").toLowerCase().includes(keyword) ||
-        (item.conceptNote || "").toLowerCase().includes(keyword)
+      const haystack = stripVietnameseTones(
+        `${item.id} ${item.shortTitle} ${item.tierLabel || ""} ${item.wiringNote || ""} ${item.conceptNote || ""}`
       );
+      return haystack.includes(keyword);
     });
 
     return filtered.sort((a, b) => {
@@ -225,58 +251,146 @@
       if (currentSortMode === "concept") {
         return (a.conceptScore - b.conceptScore) || (a.rank - b.rank);
       }
-      // Mặc định: sắp xếp hợp lý theo độ khó tổng hợp từ Dễ (#1) → Khó (#12)
       return (a.rank || 99) - (b.rank || 99);
     });
   }
 
+  function normalizeLooseText(str) {
+    return stripVietnameseTones(str)
+      .replace(/\bff\b/g, "flip flop")
+      .replace(/[-–—_/.,]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  // Nhận diện thông minh bài học từ chuỗi người dùng gõ vào ô (hỗ trợ: "9.1", "9,1", "91", "141", "bai 14.1", "cộng trừ", "r2r", "jk", "mux 2 1", "đếm", "siso"...)
+  function resolveTypedLesson(rawInput) {
+    const raw = String(rawInput || "").trim();
+    if (!raw) return null;
+
+    // 1. Tìm mã dạng X.Y / X,Y / X-Y ngay trong chuỗi (ưu tiên số 2 chữ số trước)
+    const sepMatch = raw.match(/(?:^|[^0-9])(10|11|12|13|14|15|9)[.,\-_/\s]+(1|2)(?:$|[^0-9])/);
+    if (sepMatch) {
+      const candidateId = `${sepMatch[1]}.${sepMatch[2]}`;
+      const exact = lessonsIndex.find((l) => l.id === candidateId);
+      if (exact) return exact;
+    }
+
+    // 2. Hỗ trợ gõ tắt không dấu chấm (vd: "91" -> 9.1, "141" -> 14.1)
+    const compactNum = raw.replace(/^b[aà]i\s*/i, "").trim();
+    if (/^(91|92|102|111|112|121|122|131|132|141|151|152)$/.test(compactNum)) {
+      const candidateId = `${compactNum.slice(0, -1)}.${compactNum.slice(-1)}`;
+      const exact = lessonsIndex.find((l) => l.id === candidateId);
+      if (exact) return exact;
+    }
+
+    // 3. Tìm theo tên bài không dấu / không phân biệt dấu gạch nối (vd: "cộng trừ", "r2r", "ff jk", "led 7")
+    const norm = normalizeLooseText(raw.replace(/^b[aà]i\s+/i, ""));
+    if (!norm) return null;
+    const compactNorm = norm.replace(/\s+/g, "");
+    const queryWords = norm.split(" ").filter(Boolean);
+
+    let best = null;
+    for (const item of lessonsIndex) {
+      const titleNorm = normalizeLooseText(item.shortTitle);
+      const fullOptionNorm = normalizeLooseText(`Bài ${item.id} ${item.shortTitle}`);
+      const titleCompact = titleNorm.replace(/\s+/g, "");
+
+      if (titleNorm === norm || fullOptionNorm === norm) {
+        return item;
+      }
+      if (!best && norm.length >= 2) {
+        if (
+          titleNorm.includes(norm) ||
+          titleCompact.includes(compactNorm) ||
+          (queryWords.length > 1 && queryWords.every((w) => titleNorm.includes(w) || titleCompact.includes(w)))
+        ) {
+          best = item;
+        }
+      }
+    }
+    return best;
+  }
+
   function initCompareTool() {
     const byIdOrder = [...lessonsIndex].sort((a, b) => parseLessonNumber(a.id) - parseLessonNumber(b.id));
-    const optionsHtml = byIdOrder
-      .map((l) => `<option value="${escapeHtml(l.id)}">Bài ${escapeHtml(l.id)} — ${escapeHtml(l.shortTitle)}</option>`)
+    el.lessonsDatalist.innerHTML = byIdOrder
+      .map((l) => `<option value="Bài ${escapeHtml(l.id)} — ${escapeHtml(l.shortTitle)}"></option>`)
       .join("");
-    el.pickLessonA.innerHTML = optionsHtml;
-    el.pickLessonB.innerHTML = optionsHtml;
-    if (byIdOrder.length >= 2) {
-      el.pickLessonA.value = "12.2";
-      el.pickLessonB.value = "13.2";
+  }
+
+  function buildComparisonExplanation(winner, loser) {
+    const reasons = [];
+    if (winner.wiringScore < loser.wiringScore) {
+      reasons.push(
+        `lắp mạch nhẹ hơn hẳn (${winner.wiringScore}/5 so với ${loser.wiringScore}/5 của Bài ${loser.id})`
+      );
+    } else if (winner.wiringScore === loser.wiringScore) {
+      reasons.push(`mức độ đi dây tương đương (${winner.wiringScore}/5)`);
     }
-    renderCompareResult();
+    if (winner.conceptScore < loser.conceptScore) {
+      reasons.push(
+        `bản chất nguyên lý dễ giải thích vấn đáp hơn (${winner.conceptScore}/5 so với ${loser.conceptScore}/5)`
+      );
+    }
+    if (reasons.length === 0) {
+      reasons.push(`ít rủi ro cắm nhầm dây và ít bẫy hỏi xoáy hơn Bài ${loser.id}`);
+    }
+    return `Bài ${winner.id} xếp hạng dễ #${winner.rank}/12 (trong khi Bài ${loser.id} ở hạng #${loser.rank}/12): ${reasons.join(" và ")}.`;
   }
 
   function renderCompareResult() {
-    const idA = el.pickLessonA.value;
-    const idB = el.pickLessonB.value;
-    const a = lessonsIndex.find((x) => x.id === idA);
-    const b = lessonsIndex.find((x) => x.id === idB);
-    if (!a || !b) return;
+    const valA = el.inputLessonA.value.trim();
+    const valB = el.inputLessonB.value.trim();
+
+    if (!valA && !valB) {
+      el.compareResult.innerHTML = `Gõ số bài (ví dụ <code>9.1</code>, <code>14.1</code>) hoặc tên mạch (ví dụ <code>MUX 2-1</code>, <code>đếm</code>, <code>cộng trừ</code>) vào 2 ô trên — hệ thống sẽ tự động so sánh và gợi ý chọn bài dễ hơn.`;
+      return;
+    }
+
+    const a = resolveTypedLesson(valA);
+    const b = resolveTypedLesson(valB);
+
+    if (!a || !b) {
+      const missingMsg = [];
+      if (!a) missingMsg.push(valA ? `Chưa nhận ra bài "${escapeHtml(valA)}" ở ô 1` : "Hãy nhập tiếp Đề bốc số 1");
+      if (!b) missingMsg.push(valB ? `Chưa nhận ra bài "${escapeHtml(valB)}" ở ô 2` : "Hãy nhập tiếp Đề bốc số 2");
+      el.compareResult.innerHTML = `<p style="color:var(--text-muted);">${missingMsg.join(" • ")} (các mã hợp lệ: 9.1, 9.2, 10.2, 11.1, 11.2, 12.1, 12.2, 13.1, 13.2, 14.1, 15.1, 15.2).</p>`;
+      return;
+    }
 
     if (a.id === b.id) {
-      el.compareResult.innerHTML = `<p style="color:#475569;">Hãy chọn 2 mã bài khác nhau mà bạn vừa bốc thăm.</p>`;
+      el.compareResult.innerHTML = `<p style="color:var(--text-muted);">Cả 2 ô đang cùng là <strong>Bài ${escapeHtml(a.id)}</strong>. Hãy nhập bài thứ 2 khác để so sánh.</p>`;
       return;
     }
 
     const winner = (a.rank || 99) <= (b.rank || 99) ? a : b;
+    const loser = winner.id === a.id ? b : a;
+    const summaryReason = buildComparisonExplanation(winner, loser);
+
     const renderCol = (item) => {
       const isWin = item.id === winner.id;
       return `
         <div class="compare-col ${isWin ? "is-recommended" : ""}">
-          <div style="font-weight:800; margin-bottom:4px;">
-            ${isWin ? "✅ " : ""}Bài ${escapeHtml(item.id)}: ${escapeHtml(item.shortTitle)}
+          <div style="font-weight:800; font-size:0.96rem; margin-bottom:5px;">
+            ${isWin ? "✅ NÊN CHỌN: " : "⚪ Bài kia: "}Bài ${escapeHtml(item.id)} — ${escapeHtml(item.shortTitle)}
           </div>
-          <div style="margin-bottom:4px;">
+          <div style="margin-bottom:6px;">
             <span class="diff-pill diff-${escapeHtml(item.tier)}">Hạng #${item.rank}/12 • ${tierIcon(item.tier)} ${escapeHtml(item.tierLabel)}</span>
           </div>
           <div>🔧 <strong>Lắp mạch (${item.wiringScore}/5):</strong> ${escapeHtml(item.wiringNote)}</div>
-          <div style="margin-top:3px;">🧠 <strong>Bản chất (${item.conceptScore}/5):</strong> ${escapeHtml(item.conceptNote)}</div>
+          <div style="margin-top:4px;">🧠 <strong>Bản chất (${item.conceptScore}/5):</strong> ${escapeHtml(item.conceptNote)}</div>
         </div>
       `;
     };
 
     el.compareResult.innerHTML = `
       <div class="compare-winner-banner">
-        <span class="compare-winner-text">👉 KHUYÊN CHỌN: BÀI ${escapeHtml(winner.id)} (${escapeHtml(winner.shortTitle)})</span>
-        <a href="#bai-${escapeHtml(winner.id)}" class="btn btn-primary btn-sm">Mở ngay Bài ${escapeHtml(winner.id)} →</a>
+        <span class="compare-winner-text">👉 GỢI Ý CHỌN: BÀI ${escapeHtml(winner.id)} (${escapeHtml(winner.shortTitle)})</span>
+        <a href="#bai-${escapeHtml(winner.id)}" class="btn btn-primary btn-sm">Mở xem Bài ${escapeHtml(winner.id)} ngay →</a>
+      </div>
+      <div class="compare-reason-summary">
+        <strong>Vì sao chọn Bài ${escapeHtml(winner.id)}:</strong> ${escapeHtml(summaryReason)}
       </div>
       <div class="compare-grid-2">
         ${renderCol(a)}
@@ -295,7 +409,7 @@
     if (/sharecode\s*=/i.test(text) || /sharecode/i.test(text)) {
       return {
         ok: false,
-        error: "Từ chối link có 'sharecode' (đây là link cho phép sửa mạch). Hãy tắt chế độ sửa hoặc copy link chia sẻ xem công khai / mã nhúng Embed của Tinkercad."
+        error: "Từ chối link có 'sharecode' (đây là link cho phép sửa mạch). Hãy dùng link xem công khai / mã nhúng Embed của Tinkercad."
       };
     }
 
@@ -340,7 +454,7 @@
     if (!match) {
       return {
         ok: false,
-        error: "Không nhận diện được mã thiết kế Tinkercad. Link hợp lệ có dạng https://www.tinkercad.com/things/<mã> hoặc /embed/<mã> (không phải trang /editel)."
+        error: "Không nhận diện được mã thiết kế Tinkercad. Link hợp lệ có dạng https://www.tinkercad.com/things/<mã> hoặc /embed/<mã>."
       };
     }
 
@@ -359,7 +473,7 @@
   async function loadInitialData() {
     const [lessonsRes, circuitsRes] = await Promise.all([
       fetch("data/lessons.json"),
-      fetch("data/circuits.json")
+      fetch("data/circuits.json", { cache: "no-cache" })
     ]);
 
     if (!lessonsRes.ok) {
@@ -374,9 +488,18 @@
       remoteItems = cData.items || {};
     }
 
-    // Gộp dữ liệu mạch trên repo với bản cập nhật cục bộ trên máy (nếu có)
     const localOverrides = loadLocalCircuitsOverride();
-    circuitsMap = { ...remoteItems, ...localOverrides };
+    circuitsMap = { ...remoteItems };
+    // Gộp khéo léo bản cục bộ để không đè mất dữ liệu mới từ người dùng khác trên server
+    Object.keys(localOverrides).forEach((id) => {
+      const rem = remoteItems[id] || { images: [], tinkercadId: "" };
+      const loc = localOverrides[id] || { images: [], tinkercadId: "" };
+      const mergedImgs = Array.from(new Set([...(rem.images || []), ...(loc.images || [])]));
+      circuitsMap[id] = {
+        images: mergedImgs,
+        tinkercadId: loc.tinkercadId || rem.tinkercadId || ""
+      };
+    });
   }
 
   // ==================== RENDER HOME ====================
@@ -394,7 +517,7 @@
     const list = getSortedAndFilteredLessons(filterText);
 
     if (list.length === 0) {
-      el.lessonGrid.innerHTML = `<div class="card"><p>Không có bài nào khớp với bộ lọc hiện tại.</p></div>`;
+      el.lessonGrid.innerHTML = `<div class="card"><p>Không có bài nào khớp với từ khóa đang tìm.</p></div>`;
       return;
     }
 
@@ -439,12 +562,11 @@
     const images = Array.isArray(entry.images) ? entry.images : [];
     const tinkercadId = (entry.tinkercadId || "").trim();
 
-    // Luôn bật chế độ cho phép Up ảnh / Link Tinkercad trực tiếp
     el.btnUpdateCircuit.classList.remove("hidden");
 
     const parts = [];
 
-    // QUY TẮC: Có cả ảnh lẫn link thì hiện ẢNH TRƯỚC
+    // QUY TẮC: Có cả ảnh lẫn link thì luôn hiện ẢNH TRƯỚC
     images.forEach((imgSrc, idx) => {
       const label = images.length > 1 ? `Ảnh mạch ${idx + 1}/${images.length}` : "Ảnh mạch Tinkercad";
       parts.push(`
@@ -529,7 +651,7 @@
     el.lessonDifficultyBox.innerHTML = `
       <div>🔧 <strong>Độ khó lắp mạch:</strong> ${renderScoreDots(info.wiringScore)} — ${escapeHtml(info.wiringNote)}</div>
       <div>🧠 <strong>Bản chất hoạt động:</strong> ${renderScoreDots(info.conceptScore)} — ${escapeHtml(info.conceptNote)}</div>
-      <div class="lesson-diff-tip">💡 Lời khuyên khi bốc đề: ${escapeHtml(info.examTip)}</div>
+      <div class="lesson-diff-tip">💡 Lời khuyên phòng thi: ${escapeHtml(info.examTip)}</div>
     `;
   }
 
@@ -545,9 +667,7 @@
 
     try {
       const res = await fetch(`data/${lessonId}.json`);
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       renderLessonData(data);
     } catch (err) {
@@ -565,7 +685,6 @@
     renderLessonDifficultyHeader(data.id);
     renderCircuitMedia(data.id);
 
-    // 3. Từng IC / linh kiện làm gì
     el.componentsContainer.innerHTML = (data.components || [])
       .map((comp) => {
         const pinsHtml = (comp.pins || [])
@@ -585,12 +704,10 @@
       })
       .join("");
 
-    // 4. Cả mạch chạy thế nào
     el.howItWorksList.innerHTML = (data.howItWorks || [])
       .map((step) => `<li>${escapeHtml(step)}</li>`)
       .join("");
 
-    // 5. Bật/tắt công tắc thì sao
     if (data.switchTableNote) {
       el.switchTableNote.textContent = data.switchTableNote;
       el.switchTableNote.classList.remove("hidden");
@@ -610,7 +727,6 @@
       )
       .join("");
 
-    // 6. Thầy có thể hỏi
     el.btnToggleAllQA.textContent = "Mở hết đáp án";
     el.qaContainer.innerHTML = (data.qa || [])
       .map(
@@ -625,7 +741,6 @@
       )
       .join("");
 
-    // 7. Tài liệu gốc
     el.docsContainer.innerHTML = (data.docs || [])
       .map(
         (doc) => `
@@ -674,7 +789,7 @@
     el.zoomImage.src = "";
   }
 
-  // ==================== GITHUB API HELPERS ====================
+  // ==================== GITHUB & RELAY HELPERS ====================
   function arrayBufferToBase64(buffer) {
     const bytes = new Uint8Array(buffer);
     const chunkSize = 0x8000;
@@ -704,7 +819,7 @@
   async function githubRequest(path, options = {}) {
     const cfg = getGithubConfig();
     if (!cfg.token || !cfg.owner || !cfg.repo) {
-      throw new Error("Thiếu thông tin GitHub Token hoặc tên Repo.");
+      throw new Error("Thiếu GitHub Token hoặc tên Repo.");
     }
 
     const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}${path}`;
@@ -726,17 +841,11 @@
       } catch (_) {
         detail = res.statusText;
       }
-      if (res.status === 401) {
-        throw new Error("GitHub từ chối Token (401). Hãy kiểm tra lại Token bạn vừa dán.");
-      }
+      if (res.status === 401) throw new Error("GitHub từ chối Token (401). Hãy kiểm tra lại Token.");
       if (res.status === 403 || res.status === 404) {
-        throw new Error(
-          `Không ghi được vào repo ${cfg.owner}/${cfg.repo} (${res.status}: ${detail}). Hãy đảm bảo Fine-grained Token đã cấp quyền "Contents: Read and write" cho repo này.`
-        );
+        throw new Error(`Không ghi được vào repo ${cfg.owner}/${cfg.repo} (${res.status}: ${detail}).`);
       }
-      if (res.status === 409) {
-        throw new Error("Xung đột phiên bản trên GitHub (409). Hãy bấm Lưu lại lần nữa.");
-      }
+      if (res.status === 409) throw new Error("Có người khác vừa cập nhật cùng lúc (409). Hãy bấm Lưu lại lần nữa để gộp!");
       throw new Error(`Lỗi GitHub API (${res.status}): ${detail}`);
     }
 
@@ -757,9 +866,7 @@
       content: base64Content,
       branch: cfg.branch
     };
-    if (sha) {
-      body.sha = sha;
-    }
+    if (sha) body.sha = sha;
     return githubRequest(`/contents/${encodedPath}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -767,7 +874,7 @@
     });
   }
 
-  // ==================== UPDATE CIRCUIT MODAL (UP TRỰC TIẾP) ====================
+  // ==================== UPDATE CIRCUIT MODAL (KHÔNG CẦN DÁN LẠI LINK, GỘP AN TOÀN NHIỀU NGƯỜI UP) ====================
   function showUpdateError(msg) {
     el.updateErrorBox.textContent = msg;
     el.updateErrorBox.classList.remove("hidden");
@@ -843,27 +950,59 @@
     el.existingImagesList.querySelectorAll("[data-remove-existing]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const idx = Number(btn.getAttribute("data-remove-existing"));
+        const removedSrc = draftExistingImages[idx];
+        if (removedSrc) removedExistingImages.add(removedSrc);
         draftExistingImages.splice(idx, 1);
         renderExistingImagesDraft();
       });
     });
   }
 
-  function openUpdateCircuitModal() {
+  function renderCurrentTcStatusUI() {
+    if (draftExistingTinkercadId && !explicitlyRemovedTinkercad) {
+      el.currentTcStatus.classList.remove("hidden");
+      el.currentTcText.textContent = `🔗 Đang gắn sẵn mô phỏng Tinkercad (Mã: ${draftExistingTinkercadId}) — up ảnh không cần dán lại!`;
+    } else {
+      el.currentTcStatus.classList.add("hidden");
+    }
+  }
+
+  async function openUpdateCircuitModal() {
     if (!currentLessonId) return;
     el.updateModalLessonId.textContent = currentLessonId;
     el.updateErrorBox.classList.add("hidden");
     el.updateSuccessBox.classList.add("hidden");
 
+    // Làm mới dữ liệu mới nhất từ server (nếu đang có mạng) trước khi mở modal để thấy ngay ảnh/link người khác vừa up
+    if (navigator.onLine) {
+      try {
+        const freshRes = await fetch(`data/circuits.json?t=${Date.now()}`, { cache: "no-store" });
+        if (freshRes.ok) {
+          const freshData = await freshRes.json();
+          if (freshData && freshData.items && freshData.items[currentLessonId]) {
+            const rem = freshData.items[currentLessonId];
+            const loc = loadLocalCircuitsOverride()[currentLessonId] || { images: [], tinkercadId: "" };
+            circuitsMap[currentLessonId] = {
+              images: Array.from(new Set([...(rem.images || []), ...(loc.images || [])])),
+              tinkercadId: loc.tinkercadId || rem.tinkercadId || ""
+            };
+          }
+        }
+      } catch (_) {}
+    }
+
     const entry = circuitsMap[currentLessonId] || { images: [], tinkercadId: "" };
     draftExistingImages = Array.isArray(entry.images) ? [...entry.images] : [];
-    el.tinkercadInput.value = entry.tinkercadId
-      ? `https://www.tinkercad.com/things/${entry.tinkercadId}`
-      : "";
+    draftExistingTinkercadId = (entry.tinkercadId || "").trim();
+    removedExistingImages = new Set();
+    explicitlyRemovedTinkercad = false;
 
-    // Nếu trình duyệt đã có Token thì ẩn ô nhập nhanh Token cho gọn; chưa có thì hiện sẵn để dán 1 lần nếu muốn đồng bộ
+    // ĐỂ TRỐNG ô nhập link để khi người dùng chỉ up ảnh thì KHÔNG phải dán lại hay chạm vào ô link!
+    el.tinkercadInput.value = "";
+    renderCurrentTcStatusUI();
+
     const cfg = getGithubConfig();
-    if (cfg.token) {
+    if (cfg.relayUrl || cfg.token) {
       el.inlineTokenBox.classList.add("hidden");
       el.inlineTokenInput.value = "";
     } else {
@@ -885,19 +1024,38 @@
     return m ? m[1] : "png";
   }
 
+  // Tính toán link Tinkercad cuối cùng: nếu ô nhập để trống thì GIỮ NGUYÊN link đang có trên server!
+  function resolveFinalTinkercadId(newParsedId, latestServerId) {
+    if (newParsedId) return newParsedId; // Người dùng chủ động dán link mới
+    if (explicitlyRemovedTinkercad) return ""; // Người dùng chủ động bấm "Gỡ link này"
+    return latestServerId || draftExistingTinkercadId || ""; // Giữ nguyên link cũ!
+  }
+
+  // Gộp danh sách ảnh an toàn cho nhiều người cùng up: giữ mọi ảnh trên server (trừ ảnh người dùng bấm X xóa) + ảnh mới
+  function mergeImagesMultiUser(serverImages, localDraftImages, newlyUploadedPaths) {
+    const combined = [...(serverImages || []), ...(localDraftImages || []), ...(newlyUploadedPaths || [])];
+    const unique = [];
+    const seen = new Set();
+    for (const img of combined) {
+      if (!img || seen.has(img) || removedExistingImages.has(img)) continue;
+      seen.add(img);
+      unique.push(img);
+    }
+    return unique;
+  }
+
   async function handleSaveCircuit() {
     if (!currentLessonId) return;
     el.updateErrorBox.classList.add("hidden");
     el.updateSuccessBox.classList.add("hidden");
 
-    // 1. Kiểm tra hợp lệ link Tinkercad trước
-    const parsedTc = parseTinkercadInput(el.tinkercadInput.value);
+    const rawTcText = (el.tinkercadInput.value || "").trim();
+    const parsedTc = parseTinkercadInput(rawTcText);
     if (!parsedTc.ok) {
       showUpdateError(parsedTc.error);
       return;
     }
 
-    // Nếu người dùng vừa dán Token vào ô nhanh ngay trong modal thì lưu vào localStorage luôn
     const typedInlineToken = (el.inlineTokenInput.value || "").trim();
     if (typedInlineToken) {
       localStorage.setItem(STORAGE_KEYS.TOKEN, typedInlineToken);
@@ -910,34 +1068,75 @@
     el.btnSaveCircuit.textContent = "⏳ Đang lưu mạch...";
 
     try {
-      // Đọc toàn bộ ảnh mới vừa chọn
       const preparedFiles = [];
       for (let i = 0; i < pendingUploadFiles.length; i++) {
         const fileObj = pendingUploadFiles[i].file;
         const ext = sanitizeExt(fileObj.name);
         const safeId = currentLessonId.replace(/[^0-9.]/g, "");
-        const stamp = Date.now() + "-" + (i + 1);
-        const repoImgPath = `images/${safeId}-${stamp}.${ext}`;
+        const rand = Math.random().toString(36).slice(2, 6);
+        const repoImgPath = `images/${safeId}-${Date.now()}-${rand}-${i + 1}.${ext}`;
         const buffer = await fileObj.arrayBuffer();
         const b64 = arrayBufferToBase64(buffer);
         const mime = fileObj.type || "image/png";
         preparedFiles.push({
           repoImgPath,
           b64,
+          ext,
           dataUrl: `data:${mime};base64,${b64}`
         });
       }
 
-      // NHÁNH A: Đã có GitHub Token -> đẩy thẳng lên GitHub Repo để điện thoại & mọi trình duyệt khác xem được ngay
-      if (cfg.token && cfg.owner && cfg.repo) {
+      // NHÁNH 1: Có Relay URL chung (cho nhiều người cùng up không cần Token)
+      if (cfg.relayUrl) {
+        if (!navigator.onLine) {
+          throw new Error("Bạn đang mất mạng nên chưa tải lên server chung được. Ảnh vừa chọn vẫn được giữ nguyên.");
+        }
+        el.btnSaveCircuit.textContent = "⏳ Đang tải lên server chung...";
+        const relayRes = await fetch(`${cfg.relayUrl}/upload-circuit`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            lessonId: currentLessonId,
+            files: preparedFiles.map((f) => ({ path: f.repoImgPath, base64: f.b64 })),
+            removedImages: Array.from(removedExistingImages),
+            newTinkercadId: parsedTc.designId,
+            removeTinkercad: explicitlyRemovedTinkercad
+          })
+        });
+        const relayData = await relayRes.json().catch(() => ({}));
+        if (!relayRes.ok || !relayData.ok) {
+          throw new Error(relayData.error || `Lỗi Relay (${relayRes.status})`);
+        }
+
+        if ("caches" in window) {
+          try {
+            const cache = await caches.open(RUNTIME_CACHE_NAME);
+            for (const item of preparedFiles) {
+              const resp = await fetch(item.dataUrl);
+              await cache.put(new Request(item.repoImgPath), resp);
+            }
+          } catch (_) {}
+        }
+
+        removeLocalCircuitOverride(currentLessonId);
+        circuitsMap[currentLessonId] = relayData.entry;
+        draftExistingImages = [...(relayData.entry.images || [])];
+        draftExistingTinkercadId = relayData.entry.tinkercadId || "";
+        explicitlyRemovedTinkercad = false;
+        removedExistingImages = new Set();
+        el.tinkercadInput.value = "";
+        renderCurrentTcStatusUI();
+
+        showUpdateSuccess("✅ Đã cập nhật thành công lên web chung! Mọi người dùng khác đều xem được ngay.");
+      }
+      // NHÁNH 2: Có GitHub Token trên trình duyệt -> Đẩy thẳng lên GitHub Repo kèm gộp an toàn không mất link/ảnh cũ
+      else if (cfg.token && cfg.owner && cfg.repo) {
         if (!navigator.onLine) {
           throw new Error("Bạn đang mất mạng nên chưa đẩy lên GitHub được. Ảnh vừa chọn vẫn được giữ nguyên.");
         }
 
-        // Nếu trong draftExistingImages có ảnh cục bộ (local-images/...) từng lưu trước khi có Token, đẩy lên GitHub luôn!
-        const syncedExistingImages = [];
-        for (let idx = 0; idx < draftExistingImages.length; idx++) {
-          const existingSrc = draftExistingImages[idx];
+        const syncedDraftImages = [];
+        for (const existingSrc of draftExistingImages) {
           if (existingSrc.startsWith("images/local-") && "caches" in window) {
             try {
               const cache = await caches.open(RUNTIME_CACHE_NAME);
@@ -947,18 +1146,20 @@
                 const b64 = arrayBufferToBase64(buf);
                 const cleanRepoPath = existingSrc.replace("images/local-", "images/");
                 await putRepoFile(cleanRepoPath, b64, `Đồng bộ ảnh bài ${currentLessonId}`);
-                syncedExistingImages.push(cleanRepoPath);
+                syncedDraftImages.push(cleanRepoPath);
                 continue;
               }
             } catch (_) {}
           }
-          syncedExistingImages.push(existingSrc);
+          if (!existingSrc.startsWith("data:")) {
+            syncedDraftImages.push(existingSrc);
+          }
         }
 
         const uploadedPaths = [];
         for (let i = 0; i < preparedFiles.length; i++) {
           const item = preparedFiles[i];
-          el.btnSaveCircuit.textContent = `⏳ Đang đẩy ảnh ${i + 1}/${preparedFiles.length} lên GitHub...`;
+          el.btnSaveCircuit.textContent = `⏳ Đang tải ảnh ${i + 1}/${preparedFiles.length} lên GitHub...`;
           await putRepoFile(
             item.repoImgPath,
             item.b64,
@@ -967,8 +1168,9 @@
           uploadedPaths.push(item.repoImgPath);
         }
 
-        el.btnSaveCircuit.textContent = "⏳ Đang cập nhật danh mục trên GitHub...";
-        let remoteCircuits = { version: 1, items: { ...circuitsMap } };
+        // Luôn đọc data/circuits.json MỚI NHẤT từ GitHub API để gộp với ảnh/link người khác vừa up
+        el.btnSaveCircuit.textContent = "⏳ Đang gộp dữ liệu mạch trên GitHub...";
+        let remoteCircuits = { version: 1, items: {} };
         let remoteSha = undefined;
 
         try {
@@ -984,11 +1186,14 @@
           if (!/404/.test(err.message)) throw err;
         }
 
-        const finalImages = [...syncedExistingImages, ...uploadedPaths];
+        const serverEntry = remoteCircuits.items[currentLessonId] || { images: [], tinkercadId: "" };
+        const finalImages = mergeImagesMultiUser(serverEntry.images, syncedDraftImages, uploadedPaths);
+        const finalTcId = resolveFinalTinkercadId(parsedTc.designId, serverEntry.tinkercadId);
+
         remoteCircuits.version = (Number(remoteCircuits.version) || 1) + 1;
         remoteCircuits.items[currentLessonId] = {
           images: finalImages,
-          tinkercadId: parsedTc.designId
+          tinkercadId: finalTcId
         };
 
         const jsonText = JSON.stringify(remoteCircuits, null, 2) + "\n";
@@ -999,7 +1204,6 @@
           remoteSha
         );
 
-        // Cache ngay vào Service Worker để hiển thị tức thì 0 giây chờ
         if ("caches" in window) {
           try {
             const cache = await caches.open(RUNTIME_CACHE_NAME);
@@ -1017,12 +1221,16 @@
         removeLocalCircuitOverride(currentLessonId);
         circuitsMap = { ...remoteCircuits.items, ...loadLocalCircuitsOverride() };
         draftExistingImages = [...finalImages];
+        draftExistingTinkercadId = finalTcId;
+        explicitlyRemovedTinkercad = false;
+        removedExistingImages = new Set();
+        el.tinkercadInput.value = "";
+        renderCurrentTcStatusUI();
 
-        showUpdateSuccess(
-          "✅ Đã lưu thẳng lên GitHub thành công! Cả máy tính lẫn điện thoại mở link web đều xem được."
-        );
-      } else {
-        // NHÁNH B: Chưa nhập Token -> vẫn cho phép lưu & hiển thị trực tiếp ngay trên trình duyệt này (Cache Storage + localStorage)
+        showUpdateSuccess("✅ Đã gộp và lưu thẳng lên GitHub thành công (giữ nguyên link/ảnh hiện có)!");
+      }
+      // NHÁNH 3: Người dùng khách chưa có Token / Relay -> Lưu trực tiếp vào Cache trình duyệt hiện tại, vẫn giữ nguyên link cũ
+      else {
         const localPaths = [];
         if ("caches" in window) {
           const cache = await caches.open(RUNTIME_CACHE_NAME);
@@ -1038,21 +1246,28 @@
           }
         }
 
-        const finalImages = [...draftExistingImages, ...localPaths];
+        const currentEntry = circuitsMap[currentLessonId] || { images: [], tinkercadId: "" };
+        const finalImages = mergeImagesMultiUser(currentEntry.images, draftExistingImages, localPaths);
+        const finalTcId = resolveFinalTinkercadId(parsedTc.designId, currentEntry.tinkercadId);
+
         const updatedEntry = {
           images: finalImages,
-          tinkercadId: parsedTc.designId
+          tinkercadId: finalTcId
         };
         circuitsMap[currentLessonId] = updatedEntry;
         saveLocalCircuitOverride(currentLessonId, updatedEntry);
         draftExistingImages = [...finalImages];
+        draftExistingTinkercadId = finalTcId;
+        explicitlyRemovedTinkercad = false;
+        removedExistingImages = new Set();
+        el.tinkercadInput.value = "";
+        renderCurrentTcStatusUI();
 
         showUpdateSuccess(
-          "✅ Đã cập nhật ảnh/link mạch trực tiếp trên thiết bị này (tắt mạng vẫn xem được)! Lưu ý: muốn đồng bộ sang điện thoại/máy khác, hãy dán GitHub Token vào ô bên dưới rồi bấm Lưu."
+          "✅ Đã thêm ảnh/mạch ngay trên máy này (giữ nguyên link hiện có, tắt mạng vẫn xem được)!"
         );
       }
 
-      // Giải phóng danh sách file chờ sau khi lưu thành công
       pendingUploadFiles.forEach((item) => URL.revokeObjectURL(item.previewUrl));
       pendingUploadFiles = [];
       el.circuitFilesInput.value = "";
@@ -1062,7 +1277,7 @@
       renderCircuitMedia(currentLessonId);
     } catch (err) {
       showUpdateError(
-        `Lưu không thành công: ${err.message} (Ảnh bạn vừa chọn vẫn được giữ nguyên bên dưới, kiểm tra xong bấm Lưu lại ngay).`
+        `Lưu không thành công: ${err.message} (Ảnh bạn vừa chọn vẫn đang được giữ nguyên bên dưới).`
       );
     } finally {
       el.btnSaveCircuit.disabled = false;
@@ -1078,6 +1293,7 @@
 
   function openSettingsModal() {
     const cfg = getGithubConfig();
+    el.ghRelayInput.value = cfg.relayUrl;
     el.ghOwnerInput.value = cfg.owner;
     el.ghRepoInput.value = cfg.repo;
     el.ghBranchInput.value = cfg.branch;
@@ -1091,11 +1307,12 @@
   }
 
   function saveSettings() {
+    localStorage.setItem(STORAGE_KEYS.RELAY, el.ghRelayInput.value.trim().replace(/\/+$/, ""));
     localStorage.setItem(STORAGE_KEYS.OWNER, el.ghOwnerInput.value.trim() || DEFAULT_REPO.OWNER);
     localStorage.setItem(STORAGE_KEYS.REPO, el.ghRepoInput.value.trim() || DEFAULT_REPO.REPO);
     localStorage.setItem(STORAGE_KEYS.BRANCH, el.ghBranchInput.value.trim() || DEFAULT_REPO.BRANCH);
     localStorage.setItem(STORAGE_KEYS.TOKEN, el.ghTokenInput.value.trim());
-    showSettingsAlert("Đã lưu cấu hình đồng bộ GitHub vào trình duyệt này.", false);
+    showSettingsAlert("Đã lưu cấu hình đồng bộ.", false);
   }
 
   async function testGithubConnection() {
@@ -1103,14 +1320,16 @@
     el.btnTestGh.disabled = true;
     el.btnTestGh.textContent = "Đang kiểm tra...";
     try {
+      const cfg = getGithubConfig();
+      if (cfg.relayUrl) {
+        const res = await fetch(`${cfg.relayUrl}/health`);
+        if (res.ok) {
+          showSettingsAlert("Kết nối Cầu nối (Cloudflare Worker) thành công! Mọi người dùng đều có thể up ảnh trực tiếp.", false);
+          return;
+        }
+      }
       const repoInfo = await githubRequest("");
-      const canPush = repoInfo.permissions && repoInfo.permissions.push;
-      showSettingsAlert(
-        `Kết nối thành công tới "${repoInfo.full_name}"! ${
-          canPush ? "Token có quyền ghi hợp lệ." : "Hãy đảm bảo Token có quyền Contents: Read and write."
-        }`,
-        false
-      );
+      showSettingsAlert(`Kết nối thành công tới repo "${repoInfo.full_name}"!`, false);
     } catch (err) {
       showSettingsAlert(err.message, true);
     } finally {
@@ -1119,36 +1338,19 @@
     }
   }
 
-  async function copyPhoneSyncLink() {
-    const token = (el.ghTokenInput.value || localStorage.getItem(STORAGE_KEYS.TOKEN) || "").trim();
-    if (!token) {
-      showSettingsAlert("Hãy dán GitHub Token vào ô phía trên trước khi tạo link chuyển sang điện thoại.", true);
-      return;
-    }
-    saveSettings();
-    const baseUrl = window.location.origin + window.location.pathname;
-    const syncUrl = `${baseUrl}#gh_token=${encodeURIComponent(token)}`;
-    try {
-      await navigator.clipboard.writeText(syncUrl);
-      showSettingsAlert("Đã copy link! Gửi riêng link này sang điện thoại của bạn và bấm mở — điện thoại sẽ tự nhận Token ngay.", false);
-    } catch (_) {
-      showSettingsAlert("Không tự copy được, bạn hãy dán Token trực tiếp trên điện thoại.", true);
-    }
-  }
-
   function clearTokenFromBrowser() {
     localStorage.removeItem(STORAGE_KEYS.TOKEN);
     el.ghTokenInput.value = "";
-    showSettingsAlert("Đã xóa GitHub Token khỏi trình duyệt này.", false);
+    showSettingsAlert("Đã xóa GitHub Token khỏi máy này.", false);
   }
 
   // ==================== NETWORK & SERVICE WORKER ====================
   function updateNetworkBadge() {
     if (!navigator.onLine) {
-      el.offlineBadge.textContent = "📴 Đang xem Offline";
+      el.offlineBadge.textContent = "📴 Offline";
       el.offlineBadge.className = "status-pill status-offline";
     } else {
-      el.offlineBadge.textContent = "⚡ Sẵn sàng Offline";
+      el.offlineBadge.textContent = "⚡ Offline OK";
       el.offlineBadge.className = "status-pill status-ready";
     }
   }
@@ -1185,11 +1387,12 @@
 
   // ==================== EVENTS ====================
   function bindEvents() {
+    el.btnThemeToggle.addEventListener("click", toggleTheme);
+
     el.quickSearchInput.addEventListener("input", (e) => {
       renderHomeGrid(e.target.value);
     });
 
-    // Sắp xếp hợp lý & lọc nhóm độ khó
     document.querySelectorAll(".chip-btn[data-sort]").forEach((btn) => {
       btn.addEventListener("click", () => {
         currentSortMode = btn.getAttribute("data-sort");
@@ -1205,12 +1408,24 @@
       });
     });
 
-    // Công cụ so sánh 2 đề bốc thăm
+    // PHẦN CHỌN 1 TRONG 2 (click hiện 2 ô nhập tên/số bài, gõ tự động so sánh)
     el.btnToggleCompare.addEventListener("click", () => {
+      const willShow = el.compareBox.classList.contains("hidden");
       el.compareBox.classList.toggle("hidden");
+      if (willShow) {
+        el.inputLessonA.focus();
+      }
     });
-    el.pickLessonA.addEventListener("change", renderCompareResult);
-    el.pickLessonB.addEventListener("change", renderCompareResult);
+    el.inputLessonA.addEventListener("input", renderCompareResult);
+    el.inputLessonB.addEventListener("input", renderCompareResult);
+    el.inputLessonA.addEventListener("change", renderCompareResult);
+    el.inputLessonB.addEventListener("change", renderCompareResult);
+    el.btnClearCompareInputs.addEventListener("click", () => {
+      el.inputLessonA.value = "";
+      el.inputLessonB.value = "";
+      renderCompareResult();
+      el.inputLessonA.focus();
+    });
 
     const goHome = () => {
       window.location.hash = "";
@@ -1268,10 +1483,15 @@
       }
     });
 
-    // Update circuit modal: chọn file, kéo thả và Ctrl+V dán trực tiếp ảnh chụp màn hình
+    // Update circuit modal
     el.btnUpdateCircuit.addEventListener("click", openUpdateCircuitModal);
     el.btnCloseUpdateModal.addEventListener("click", closeUpdateCircuitModal);
     el.btnCancelUpdate.addEventListener("click", closeUpdateCircuitModal);
+
+    el.btnRemoveExistingTc.addEventListener("click", () => {
+      explicitlyRemovedTinkercad = true;
+      renderCurrentTcStatusUI();
+    });
 
     el.circuitFilesInput.addEventListener("change", (e) => {
       addFilesToPending(e.target.files);
@@ -1318,7 +1538,6 @@
     el.btnCloseSettingsModal.addEventListener("click", closeSettingsModal);
     el.btnSaveSettings.addEventListener("click", saveSettings);
     el.btnTestGh.addEventListener("click", testGithubConnection);
-    el.btnCopyPhoneSyncLink.addEventListener("click", copyPhoneSyncLink);
     el.btnClearToken.addEventListener("click", clearTokenFromBrowser);
 
     document.addEventListener("keydown", (e) => {
@@ -1334,7 +1553,7 @@
   }
 
   async function init() {
-    consumeUrlSetupToken();
+    applyTheme(getCurrentTheme());
     bindEvents();
     updateNetworkBadge();
     try {
@@ -1346,7 +1565,7 @@
     } catch (err) {
       el.lessonGrid.innerHTML = `
         <div class="card">
-          <p style="color:#dc2626; font-weight:700;">Lỗi khởi tạo dữ liệu: ${escapeHtml(err.message)}</p>
+          <p style="color:var(--danger); font-weight:700;">Lỗi khởi tạo dữ liệu: ${escapeHtml(err.message)}</p>
         </div>
       `;
     }
