@@ -1,0 +1,133 @@
+{
+  "id": "12.2",
+  "title": "Bài 12.2. Hiển thị số BCD trên LED 7 thanh",
+  "shortTitle": "Giải mã BCD ra LED 7 thanh",
+  "summary": "Mạch này dùng IC giải mã 74LS247 nhận 4 bit kết quả S3 S2 S1 S0 từ bộ cộng-trừ Bài 12.1 rồi dịch thành chữ số thập phân 0 đến 9 hiện lên đèn LED 7 thanh (nếu kết quả phép tính vượt quá 9, từ 10 đến 14 sẽ hiện ký hiệu lạ và 15 tắt trắng). LƯU Ý MÂU THUẪN ĐỀ: IC 74LS247 kéo chân ra xuống 0V để sáng đèn nên chỉ chạy chuẩn với LED 7 thanh CHUNG CỰC DƯƠNG (+5V), dù cuối trang đề ghi nhầm là chung cực âm!",
+  "components": [
+    {
+      "name": "IC 74LS247 (Bộ giải mã BCD sang LED 7 thanh, vỏ 16 chân)",
+      "role": "Đọc mã 4 bit nhị phân (D C B A) từ bộ cộng-trừ và tự kéo các chân nét chữ tương ứng (a..g) xuống 0V để bật sáng số thập phân trên LED 7 thanh.",
+      "why": "BCD (Binary Coded Decimal - số thập phân mã hóa nhị phân) biểu diễn mỗi chữ số 0..9 bằng 4 bit (0000 đến 1001). Các chân ra a..g của 74LS247 là cực thu hở tích cực mức thấp: thanh nào cần sáng thì IC nối chân đó thông xuống đất 0V để hút dòng điện chảy từ đèn LED vào.",
+      "pins": [
+        "Nguồn & Đất: Chân 16 nối +5V (VCC), Chân 8 nối đất 0V (GND).",
+        "3 chân điều khiển đặc biệt (nối cả 3 lên +5V khi chạy bình thường!): Chân 3 (LT̄ - Lamp Test: chạm xuống 0V sẽ sáng cả 7 thanh thành số 8 để thử đèn); Chân 4 (BĪ/RBŌ - tắt trắng đèn nếu nối 0V); Chân 5 (RBĪ - ẩn số 0 nếu nối 0V).",
+        "4 chân nhận kết quả từ Bài 12.1 (CHÚ Ý THỨ TỰ KHÔNG LIỀN NHAU!): Chân 7 là A (nhận S0 - bit nhẹ nhất); Chân 1 là B (nhận S1); Chân 2 là C (nhận S2); Chân 6 là D (nhận S3 - bit nặng nhất).",
+        "7 chân xuất ra LED 7 thanh: Chân 13 (a), Chân 12 (b), Chân 11 (c), Chân 10 (d), Chân 9 (e), Chân 15 (f), Chân 14 (g) — cực kỳ lưu ý chân 14 là thanh giữa g, còn chân 15 mới là thanh f!"
+      ]
+    },
+    {
+      "name": "LED 7 thanh & 7 con điện trở hạn dòng 330 Ω (Xử lý mâu thuẫn Chung Cực Dương / Âm)",
+      "role": "Hiển thị hình dáng chữ số 0–9 bằng 7 đoạn đèn LED xếp hình số 8; điện trở 330 Ω cản bớt dòng điện để không cháy các đoạn LED.",
+      "why": "Danh sách linh kiện cuối đề ghi 'LED 7 thanh chung cực âm', NHƯNG IC 74LS247 chỉ biết kéo chân ra xuống 0V (không cấp được +5V ra!) nên ghép trực tiếp với LED chung cực âm sẽ tối thui. Nó sinh ra để đi với LED 7 thanh CHUNG CỰC DƯƠNG (Common Anode - chân chung nối +5V).",
+      "pins": [
+        "Cách kiểm tra & xử lý ngay khi nhận linh kiện: Lấy dây +5V nối qua 1 trở 330 Ω chạm vào chân giữa (chân 3 hoặc chân 8 của LED), lấy dây GND quẹt các chân còn lại. Nếu sáng → LED CHUNG CỰC DƯƠNG (lắp thẳng bình thường: chân COM nối +5V, 7 chân a..g nối qua 7 trở 330 Ω vào chân 13..15 của 74LS247).",
+        "Nếu thử ngược lại mới sáng (tức phòng thi phát thật LED CHUNG CỰC ÂM): Cách 1 (nhanh nhất): Báo thầy xin đổi đúng LED chung cực dương (hoặc xin đổi IC 74LS48/74LS248 tích cực cao). Cách 2 (tự xử lý bằng đồ có sẵn trên bàn nếu không được đổi): Nối chân COM của LED chung cực âm xuống GND, nối mỗi chân ra a..g của 74LS247 qua 1 trở 330 Ω lên +5V làm trở kéo lên (hoặc đảo qua cổng NOT 74LS04): khi 74LS247 nhả hở thì dòng từ +5V qua trở 330 Ω chảy vào thanh LED làm thanh đó sáng, nhưng lúc đó chữ bị ngược sáng-tối nên cần đảo qua cổng NOT mới đúng nét — vì vậy xin đổi đúng LED chung cực dương là chuẩn bài nhất!",
+        "Sơ đồ chân a, b, c, d, e, f, g trên thân LED 7 thanh: Cần kiểm tra lại bằng dây +5V qua trở 330 Ω quẹt thử từng chân trước khi cắm vào IC để ghi ra giấy đúng vị trí từng nét của mã LED trên bàn thi."
+      ]
+    },
+    {
+      "name": "Toàn bộ cụm mạch Cộng-Trừ 4-bit của Bài 12.1 (74LS04 + 74LS157 + 74LS83/283)",
+      "role": "Tính tổng (A + B) hoặc hiệu (A - B) để tạo ra 4 đường kết quả S3 S2 S1 S0 cấp cho IC 74LS247.",
+      "why": "Thay vì chỉ nhìn 4 đèn LED đơn nhị phân khó nhẩm như Bài 12.1, ta nối tiếp khối giải mã 74LS247 vào sau khối cộng-trừ để đọc ngay chữ số thập phân.",
+      "pins": [
+        "Nhắc lại chân nguồn sống còn ở khối 12.1: IC 74LS83 cấp nguồn ở CHÂN 5 (+5V) và CHÂN 12 (GND); nếu là 74LS283 thì chân 16 (+5V) và chân 8 (GND). Chân 15 của 74LS157 bắt buộc nối GND.",
+        "4 dây nối sang 74LS247: Nếu dùng 74LS83 thì lấy chân 9 (S0) → chân 7 (247); chân 6 (S1) → chân 1 (247); chân 2 (S2) → chân 2 (247); chân 15 (S3) → chân 6 (247). (Nếu dùng 74LS283 thì S0..S3 lần lượt ở chân 4, 1, 13, 10)."
+      ]
+    }
+  ],
+  "howItWorks": [
+    "Bước 1 (Thử sống cụm đèn 7 thanh trước): Cấp +5V/GND cho 74LS247, nối chân COM của LED chung cực dương lên +5V và đấu 7 thanh qua 7 trở 330 Ω. Chạm tạm chân 3 (LT̄) xuống GND: thấy LED sáng tròn trịa số 8 là cụm hiển thị đã sống 100%, sau đó trả chân 3, 4, 5 lên +5V.",
+    "Bước 2 (Khối 12.1 tính kết quả nhị phân): Nhập hai số A, B và gạt công tắc Add̄/Sub (0 = Cộng, 1 = Trừ). Bộ cộng 74LS83/283 xuất kết quả 4 bit S3 S2 S1 S0.",
+    "Bước 3 (IC 74LS247 phiên dịch sang 7 nét): Bốn dây S0, S1, S2, S3 đi vào chân A (7), B (1), C (2), D (6) của 74LS247. Ví dụ tính 5 + 2 = 7 (0111), IC 74LS247 lập tức kéo 3 chân a (13), b (12), c (11) xuống 0V và thả hở 4 chân còn lại.",
+    "Bước 4 (Dòng điện làm sáng đúng chữ số): Dòng điện từ +5V ở chân COM của LED chảy qua 3 thanh a, b, c và 3 con trở 330 Ω chui vào chân 13, 12, 11 của 74LS247 về đất, làm hiện rõ chữ số 7. Nếu kết quả rơi vào khoảng 10 đến 15 (ngoài mã BCD 0..9), LED sẽ hiện các hình móc đặc biệt như dải hình ở đề thi (riêng 15 tắt trắng)."
+  ],
+  "switchTableNote": "Tất cả 16 tổ hợp dưới đây được đối chiếu chính xác với dải hình mẫu ở Hình 1 trang 7 đề thi và datasheet SN74LS247 (số 6 có nét đuôi trên a, số 9 có nét đuôi dưới d).",
+  "switchTable": [
+    {
+      "action": "Thử nhanh đèn: Chạm chân 3 (LT̄) của 74LS247 xuống 0V (giữ chân 4 ở +5V)",
+      "result": "Sáng rực đủ cả 7 thanh a, b, c, d, e, f, g (hiện số 8).",
+      "why": "Kích hoạt chế độ Lamp Test để kiểm tra không có thanh LED hay dây nối nào bị đứt."
+    },
+    {
+      "action": "Kết quả phép tính S3 S2 S1 S0 = 0000 (ví dụ 5 - 5 = 0)",
+      "result": "LED hiện số 0 (sáng a, b, c, d, e, f; tắt g).",
+      "why": "Mã BCD 0000 được giải mã thành chữ số 0 (nhớ nối chân 5 RBĪ lên +5V để số 0 không bị ẩn)."
+    },
+    {
+      "action": "Kết quả S3 S2 S1 S0 từ 0001 (1) đến 0101 (5) (ví dụ 2 + 3 = 5 → 0101)",
+      "result": "LED hiện đúng chữ số thập phân: 1 (b,c) | 2 (a,b,d,e,g) | 3 (a,b,c,d,g) | 4 (b,c,f,g) | 5 (a,c,d,f,g).",
+      "why": "Các kết quả nằm gọn trong dải mã BCD chuẩn (0..9) nên 74LS247 kéo đúng các thanh tương ứng xuống 0V."
+    },
+    {
+      "action": "Kết quả S3 S2 S1 S0 từ 0110 (6) đến 1001 (9) (ví dụ 6 + 3 = 9 → 1001)",
+      "result": "LED hiện đúng chữ số: 6 (a,c,d,e,f,g - có mái trên a) | 7 (a,b,c) | 8 (sáng cả 7 thanh) | 9 (a,b,c,d,f,g - có chân dưới d).",
+      "why": "Vẫn thuộc dải mã BCD hợp lệ từ 0 đến 9. Riêng dòng 74LS247 làm số 6 và số 9 có đủ nét đầu/chân rất đẹp."
+    },
+    {
+      "action": "Kết quả vượt quá 9: từ 1010 (10) đến 1110 (14) (ví dụ 7 + 5 = 12 → 1100; hoặc trừ âm 3 - 5 = -2 → 1110)",
+      "result": "LED hiện KÝ HIỆU LẠ (khớp Hình 1 đề thi): 10 hiện chữ c nhỏ (d,e,g); 11 hiện c ngược (c,d,g); 12 hiện chữ u trên (b,f,g); 13 hiện móc S khuyết (a,d,f,g); 14 hiện chữ t/E khuyết (d,e,f,g).",
+      "why": "Các số 10..14 không phải mã BCD của 1 chữ số thập phân; IC 74LS247 xuất ra các ký hiệu đặc biệt mặc định trong mạch logic nội của nó."
+    },
+    {
+      "action": "Kết quả S3 S2 S1 S0 = 1111 (15 - ví dụ 8 + 7 = 15, hoặc trừ 2 - 3 = -1 bù 2)",
+      "result": "LED 7 thanh TẮT TRẮNG hoàn toàn (không thanh nào sáng).",
+      "why": "Theo bảng giải mã chuẩn của IC 74LS247, tổ hợp 1111 (số 15) sẽ nhả hết cả 7 ngõ ra a..g để xóa trắng màn hình."
+    }
+  ],
+  "qa": [
+    {
+      "q": "Số BCD là gì, tại sao kết quả từ 0 đến 9 thì LED 7 thanh hiện đúng số mà tính 7 + 5 = 12 nó lại hiện ra cái hình chữ u cụt kỳ cục vậy?",
+      "a": "Dạ BCD (Binary Coded Decimal) là mã dùng 4 bit nhị phân để biểu diễn đúng 1 chữ số thập phân từ 0 (0000) đến 9 (1001). Khi tính 7 + 5 = 12 (nhị phân 1100), con số này vượt ra ngoài bảng mã BCD của 1 chữ số (1 đèn LED không thể hiện 2 chữ số '1' và '2' cùng lúc được), nên IC 74LS247 xuất ra ký hiệu đặc biệt gồm 3 thanh b, f, g ứng với mã số 12 như trong hình đề thi ạ."
+    },
+    {
+      "q": "Trong tờ đề thi mục linh kiện ghi 'LED 7 thanh chung cực âm', nhưng mạch lại dùng IC 74LS247. Hai thứ này lắp vào nhau có chạy được không, vì sao và xử lý thế nào?",
+      "a": "Dạ không chạy trực tiếp được vì chúng ngược cực nhau ạ! IC 74LS247 có 7 chân ra cực thu hở tích cực mức thấp, nghĩa là nó kéo chân ra xuống 0V để hút dòng làm sáng đèn, nên bắt buộc phải đi cặp với LED 7 thanh CHUNG CỰC DƯƠNG (chân chung nối +5V). Khi nhận linh kiện em sẽ dùng dây +5V qua trở 330 Ω thử chân chung trước: nếu phòng thi phát nhầm LED chung cực âm thật thì em báo thầy xin đổi sang LED chung cực dương (hoặc đổi sang IC 74LS48/74LS248 tích cực mức cao)."
+    },
+    {
+      "q": "Tại sao bắt buộc phải mắc điện trở hạ dòng 330 Ω cho LED 7 thanh? Mắc 7 con trở riêng ở 7 thanh hơn gì so với chỉ mắc 1 con trở ở chân chung COM?",
+      "a": "Dạ mỗi nét trong LED 7 thanh thực chất là 1 bóng LED chỉ chịu được áp khoảng 2V, nếu nối thẳng vào 5V không có trở 330 Ω thì dòng vọt lên quá lớn làm cháy đứt nét đèn ngay. Còn mắc đủ 7 con trở 330 Ω riêng cho 7 thanh thì chữ nào hiện lên cũng sáng đều như nhau; nếu làm tắt chỉ gắn 1 con trở ở chân chung COM thì số 1 (sáng 2 nét) sẽ rất chói nhưng số 8 (sáng cả 7 nét phải chia dòng) lại bị tối mờ đi."
+    },
+    {
+      "q": "Ba chân số 3 (LT̄), số 4 (BĪ/RBŌ) và số 5 (RBĪ) của IC 74LS247 dùng để làm gì, lúc chạy bình thường em nối đi đâu?",
+      "a": "Dạ cả 3 chân đều điều khiển đèn ở mức 0: chân 3 (Lamp Test) kéo xuống 0V để bật sáng hết 7 thanh thành số 8 nhằm thử đèn cháy hay sống; chân 4 (Blanking) kéo xuống 0V để tắt tối toàn bộ đèn; còn chân 5 kéo xuống 0V để tự động giấu số 0 đứng đầu. Lúc mạch chạy bình thường muốn hiện đủ các số từ 0 đến 9 thì em nối cả 3 chân 3, 4, 5 lên +5V ạ."
+    },
+    {
+      "q": "Nếu em tính phép trừ 5 - 5 = 0, đo 4 chân vào 74LS247 đúng là 0000 rồi mà đèn LED 7 thanh lại tắt ngúm không hiện số 0 (trong khi 1 + 1 = 2 vẫn hiện số 2 bình thường), lỗi tại chân nào?",
+      "a": "Dạ đích thị là chân số 5 (RBĪ - Ripple Blanking Input) của 74LS247 đang bị nối nhầm xuống đất 0V ạ! Chức năng của chân 5 khi bằng 0 là xóa tắt số 0 vô nghĩa (chỉ tắt đúng tổ hợp 0000 còn các số 1 đến 9 vẫn sáng bình thường), nên chỉ cần rút chân 5 cắm lên +5V là số 0 sáng lại ngay."
+    },
+    {
+      "q": "Nếu thầy rút dây ở chân 4 (BĪ/RBŌ) của 74LS247 cắm xuống GND, đồng thời cũng cắm luôn chân 3 (LT̄) xuống GND thì đèn LED hiện số 8 hay tắt tối?",
+      "a": "Dạ đèn LED sẽ tắt tối đen hoàn toàn ạ! Theo cấu tạo của 74LS247, chân số 4 (Blanking Input - tắt đèn) có quyền ưu tiên cao hơn cả chân thử đèn số 3 (LT̄), nên hễ chân 4 bị kéo xuống 0V là mọi thanh LED đều bị khóa tắt hết."
+    },
+    {
+      "q": "Lắp xong thấy số 1 và số 8 thì hiện đúng dáng, nhưng số 0 lại biến thành hình kỳ dị có gạch ngang ở giữa mà mất nét dọc bên trái, em cắm nhầm hai chân nào rồi?",
+      "a": "Dạ em đã cắm tráo hai chân số 14 và số 15 của IC 74LS247 cho nhau rồi ạ! Trên 74LS247 các chân từ 13 lùi về 9 xếp theo thứ tự a, b, c, d, e rất xuôi, nhưng hai chân cuối lại đảo thứ tự là chân 14 ra thanh g (gạch ngang giữa) còn chân 15 mới ra thanh f (nét dọc trên bên trái), nên số 8 sáng hết không lộ lỗi còn số 0 bị đổi nét f thành nét g."
+    },
+    {
+      "q": "Khi ghép cả mạch 12.1 và 12.2 lên bo mà bật nguồn thấy đèn LED 7 thanh không sáng một nét nào cả, em kiểm tra cái gì đầu tiên cho nhanh nhất?",
+      "a": "Dạ nhanh nhất là em giữ chân 4 ở +5V rồi lấy một sợi dây chạm chân số 3 (LT̄) của 74LS247 xuống GND để cắt đôi bài toán. Nếu chạm LT̄ xuống đất mà LED vẫn tối thui không lên số 8 thì lỗi nằm gọn ở bên 74LS247 và LED (quên cấp +5V vào chân COM của LED, nhầm LED chung cực âm, hoặc thiếu nguồn 16/8 của 74LS247), khỏi mất công dò lại đống dây của bộ cộng 12.1."
+    },
+    {
+      "q": "Muốn mạch hiển thị được đàng hoàng cả những kết quả cộng từ 10 đến 15 thành hai chữ số thập phân (ví dụ 7 + 5 hiện chữ số '1' và chữ số '2' trên 2 đèn LED 7 thanh) thì mở rộng thế nào?",
+      "a": "Dạ mình cần lắp 2 đèn LED 7 thanh đi với 2 con IC 74LS247 (một bộ cho hàng chục, một bộ cho hàng đơn vị), và chèn thêm một mạch hiệu chỉnh BCD ở giữa bộ cộng với hai con 74LS247. Nguyên lý mạch hiệu chỉnh BCD là: hễ tổng 4-bit lớn hơn 9 (hoặc có nhớ Cout = 1) thì tự động cộng bù thêm 6 (0110) vào kết quả để tách thành chữ số hàng đơn vị (0..5) và đẩy bit nhớ sang đèn hàng chục hiện số '1'."
+    }
+  ],
+  "docs": [
+    {
+      "label": "Đề thi gốc Bài 12.2 (De_thi_cuoi_ky_IT2140.pdf - Trang 7)",
+      "url": "De_thi_cuoi_ky_IT2140.pdf#page=7"
+    },
+    {
+      "label": "Tài liệu đầy đủ + Bảng đấu chân Bài 12.2 (TaiLieu.pdf - Trang 74)",
+      "url": "TaiLieu.pdf#page=74"
+    },
+    {
+      "label": "Tài liệu rút gọn Bài 12.2 (TL2.pdf - Trang 53)",
+      "url": "TL2.pdf#page=53"
+    },
+    {
+      "label": "File Word gốc (Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx)",
+      "url": "Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx"
+    }
+  ]
+}
