@@ -1,0 +1,173 @@
+{
+  "id": "14.1",
+  "title": "Bài 14.1. Bộ đếm không đồng bộ 4-bit",
+  "shortTitle": "Bộ đếm không đồng bộ 4-bit",
+  "summary": "Mạch này đếm số lần có xung nhịp (Clock) đi vào rồi hiện con số đó lên đèn LED 7 thanh. Phần đầu mạch đếm từ 0 đến 15 (nhị phân 0000 đến 1111), phần sau gắn thêm 1 cổng đảo nhân (NAND) để ép mạch chỉ đếm từ 1 đến 9 (0001 đến 1001) rồi tự quay về 1.",
+  "components": [
+    {
+      "name": "IC 74LS74 (dùng 2 con = 4 bộ Flip-flop D: FF0, FF1, FF2, FF3)",
+      "role": "Mỗi bộ Flip-flop (phần tử nhớ 1-bit) giữ 1 chữ số nhị phân (0 hoặc 1) và tự lật ngược số đó mỗi khi nhận sườn lên của xung nhịp.",
+      "why": "Ta nối chân ra ngược Q̄ quay về chân dữ liệu D của chính nó. Nhờ vậy, nếu Q đang là 0 thì D chờ sẵn là 1; hễ chân Clock nhích từ 0 lên 1 (sườn lên) là Q lật sang 1, lần sau lại lật về 0 (chia đôi nhịp đếm).",
+      "pins": [
+        "Nguồn & Đất: Chân 14 nối +5V (VCC), Chân 7 nối đất 0V (GND). (Lưu ý: Nếu thầy phát IC 74LS76 hay 74LS73 trong hộp để hỏi thêm thì nhớ chân nguồn khác hẳn: 74LS76 có VCC chân 5, GND chân 13; 74LS73 có VCC chân 4, GND chân 11).",
+        "Nửa dưới IC (1 bộ FF): Chân 3 là xung vào (1CLK), Chân 2 là dữ liệu vào (1D), Chân 5 là đầu ra (1Q), Chân 6 là đầu ra ngược (1Q̄). Chân 1 là xóa về 0 (1CLR̄ / R̄), Chân 4 là ép lên 1 (1PRĒ / S̄).",
+        "Nửa trên IC (1 bộ FF): Chân 11 là xung vào (2CLK), Chân 12 là dữ liệu vào (2D), Chân 9 là đầu ra (2Q), Chân 8 là đầu ra ngược (2Q̄). Chân 13 là xóa về 0 (2CLR̄ / R̄), Chân 10 là ép lên 1 (2PRĒ / S̄).",
+        "Chân S̄ và R̄ có gạch đầu (tích cực mức thấp): Muốn đếm bình thường BẮT BUỘC nối lên +5V. Nối xuống 0V là nó khóa cứng đầu ra ngay lập tức!"
+      ]
+    },
+    {
+      "name": "IC 74LS247 (Bộ giải mã BCD sang LED 7 thanh)",
+      "role": "Đổi 4 bit nhị phân Q3 Q2 Q1 Q0 từ bộ đếm thành 7 đường điều khiển để bật đúng các nét chữ số trên đèn LED 7 thanh.",
+      "why": "BCD (Binary Coded Decimal - số thập phân mã hóa nhị phân) dùng 4 bit cho các số 0 đến 9. Khi nhận mã 4 bit, IC tự kéo các chân nét cần sáng xuống 0V để hút dòng điện từ đèn LED chảy vào.",
+      "pins": [
+        "Nguồn & Đất: Chân 16 nối +5V (VCC), Chân 8 nối 0V (GND).",
+        "3 chân điều khiển: Chân 3 (LT̄ - thử đèn), Chân 4 (BĪ/RBŌ - tắt đèn), Chân 5 (RBĪ - xóa số 0). Cả 3 chân này nối hết lên +5V khi chạy bình thường.",
+        "4 chân vào (thứ tự chân rất dễ nhầm!): Chân 7 là A (nhận Q0 - bit nhẹ nhất), Chân 1 là B (nhận Q1), Chân 2 là C (nhận Q2), Chân 6 là D (nhận Q3 - bit nặng nhất).",
+        "7 chân ra nối tới 7 thanh LED: Chân 13 (a), Chân 12 (b), Chân 11 (c), Chân 10 (d), Chân 9 (e), Chân 15 (f), Chân 14 (g) — chú ý chân 14 là g, chân 15 là f!"
+      ]
+    },
+    {
+      "name": "LED 7 thanh & Điện trở 330 Ω (2 con)",
+      "role": "LED 7 thanh hiển thị con số đếm được bằng ánh sáng; điện trở 330 Ω cản bớt dòng điện để LED không bị cháy.",
+      "why": "IC 74LS247 kéo chân ra xuống 0V để sáng đèn nên phải đi cặp với LED 7 thanh chung cực dương (Common Anode - chân chung nối lên +5V). Điện trở 330 Ω hạ dòng từ nguồn 5V xuống khoảng 10 mA vừa đủ sáng.",
+      "pins": [
+        "Chân chung (COM): Thường là chân giữa hàng trên và chân giữa hàng dưới (chân 3 và chân 8 của LED). Vì đề chỉ phát 2 con điện trở 330 Ω, bạn mắc 1 con 330 Ω từ +5V vào chân COM của LED chung cực dương là bảo vệ được cả 7 thanh.",
+        "Các chân a, b, c, d, e, f, g trên LED: Cần kiểm tra lại bằng dây +5V nối tiếp trở 330 Ω chạm thử trước khi cắm vào 74LS247 (vì tùy hãng sản xuất LED mà chân có thể khác nhau; nếu phòng thi phát nhầm LED chung cực âm thì báo thầy đổi sang chung cực dương)."
+      ]
+    },
+    {
+      "name": "IC 74LS00 (4 cổng NAND - chỉ dùng ở Yêu cầu 2: đếm 1 đến 9)",
+      "role": "Canh chừng bộ đếm: hễ bộ đếm vừa chạm số 10 (nhị phân 1010) thì lập tức phát lệnh ép bộ đếm quay về số 1 (0001).",
+      "why": "Cổng NAND (đảo của phép nhân AND) chỉ xuất ra 0V khi CẢ HAI đầu vào cùng bằng 1 (+5V). Trong dãy đếm từ 1 đến 10, số 10 (1010) là số đầu tiên có cả Q3 = 1 và Q1 = 1, nên cổng NAND tụt xuống 0V đúng khoảnh khắc đó.",
+      "pins": [
+        "Nguồn & Đất: Chân 14 nối +5V (VCC), Chân 7 nối 0V (GND).",
+        "Đầu vào (dùng 1 cổng): Chân 1 nối vào Q3 (chân 9 của IC 74LS74 thứ hai), Chân 2 nối vào Q1 (chân 9 của IC 74LS74 thứ nhất).",
+        "Đầu ra: Chân 3 nối chung vào 4 chỗ: chân S̄ (chân 4) của FF0 để ép Q0 = 1, và chân R̄ của FF1 (chân 13 con 1), FF2 (chân 1 con 2), FF3 (chân 13 con 2) để xóa Q1 = Q2 = Q3 = 0."
+      ]
+    },
+    {
+      "name": "Máy phát xung vuông hoặc Nút bấm + Trở kéo xuống",
+      "role": "Tạo từng nhịp điện áp 0V → 5V đưa vào chân Clock của Flip-flop đầu tiên (FF0) để mạch đếm.",
+      "why": "Mỗi lần điện áp vọt từ 0V lên 5V tạo ra một 'sườn lên' kích hoạt FF0. Dùng máy phát xung vuông 1 Hz (mỗi giây 1 nhịp, mức 0V–5V) sẽ đếm mượt; còn bấm nút tay cơ học dễ bị rung tiếp điểm làm số nhảy cóc.",
+      "pins": [
+        "Nếu dùng máy phát xung: Kẹp dây đỏ vào chân 3 của IC 74LS74 thứ nhất (1CLK của FF0), kẹp dây đen vào GND chung. Chỉnh sóng vuông TTL từ 0V đến +5V (Vpp = 5V, DC Offset = +2,5V), tần số 1 Hz.",
+        "Nếu dùng nút bấm: Một chân nút nối +5V, chân kia nối vào chân Clock của FF0 kèm 1 điện trở kéo xuống GND (để lúc thả tay ra chân Clock chắc chắn về 0V, không bị lơ lửng)."
+      ]
+    }
+  ],
+  "howItWorks": [
+    "Bước 1 (Chuẩn bị tự đảo): Trên cả 4 bộ Flip-flop (FF0, FF1, FF2, FF3), chân ra ngược Q̄ đều nối vòng về chân D của chính nó. Nhờ vậy mỗi bộ Flip-flop sẵn sàng lật trạng thái (0 ↔ 1) mỗi khi chân Clock của riêng nó có sườn lên (0 → 1).",
+    "Bước 2 (Nhịp đầu vào FF0): Xung Clock từ máy phát xung (hoặc nút bấm) CHỈ đưa vào chân Clock của FF0. Cứ mỗi nhịp sườn lên, Q0 lật 1 lần: 0 → 1 → 0 → 1... Đây là lý do gọi là bộ đếm 'không đồng bộ' (các tầng sau không nối chung dây Clock này).",
+    "Bước 3 (Hiệu ứng domino truyền sang FF1, FF2, FF3): Chân ra ngược Q̄0 nối sang làm Clock cho FF1; Q̄1 làm Clock cho FF2; Q̄2 làm Clock cho FF3. Mỗi khi Q0 rơi từ 1 về 0 (hết 1 vòng đơn vị, cần nhớ 1 sang hàng sau), thì Q̄0 bật từ 0 lên 1 — tạo đúng sườn lên đẩy FF1 nhích 1 nấc! Cứ thế Q̄1 đẩy FF2, Q̄2 đẩy FF3, tạo dãy đếm tăng dần từ 0000 (0) đến 1111 (15).",
+    "Bước 4 (Giải mã ra đèn): Bốn dây Q3, Q2, Q1, Q0 chạy sang các chân D, C, B, A của IC 74LS247. IC này kéo các nét tương ứng xuống 0V làm LED 7 thanh hiện số 0 → 9 (từ 10 đến 14 hiện ký hiệu lạ, 15 tắt trắng).",
+    "Bước 5 (Chặn ở 10 để đếm 0001 → 1001 ở Yêu cầu 2): Khi lắp thêm cổng NAND nhận Q3 và Q1, từ số 1 đến số 9 chân ra NAND luôn ở +5V nên mạch đếm bình thường. Vừa sang nhịp thứ 10 (1010, tức Q3=1 và Q1=1), chân ra NAND sập xuống 0V, lập tức kéo chân S̄ của FF0 (ép Q0=1) và chân R̄ của FF1, FF2, FF3 (ép Q1=Q2=Q3=0). Mạch nhảy thẳng về 0001 (số 1) nhanh tới mức mắt chỉ thấy 9 rồi về 1 ngay!"
+  ],
+  "switchTableNote": "Quy ước 4 bit đầu ra theo thứ tự từ nặng đến nhẹ là Q3 Q2 Q1 Q0 (Q3 là hàng 8, Q2 hàng 4, Q1 hàng 2, Q0 hàng 1). Khi đo bằng đồng hồ: mức 0 ≈ 0,1–0,4 V; mức 1 ≈ 3,4–4,5 V.",
+  "switchTable": [
+    {
+      "action": "[Mạch 1: Đếm 0→15] Vừa bật nguồn (giả sử từ 0000), chưa có xung Clock",
+      "result": "Q3Q2Q1Q0 = 0000. LED 7 thanh hiện số 0 (sáng 6 thanh a,b,c,d,e,f; tắt thanh giữa g).",
+      "why": "Chưa có sườn lên ở chân Clock của FF0 nên cả 4 Flip-flop giữ nguyên mức 0."
+    },
+    {
+      "action": "[Mạch 1] Xung Clock thứ 1 (sườn lên 0V → 5V)",
+      "result": "Q3Q2Q1Q0 = 0001. LED 7 thanh hiện số 1 (sáng b, c).",
+      "why": "FF0 nhận sườn lên nên Q0 lật 0 → 1. Lúc này Q̄0 tụt 1 → 0 (sườn xuống) nên FF1 đứng im."
+    },
+    {
+      "action": "[Mạch 1] Xung Clock thứ 2",
+      "result": "Q3Q2Q1Q0 = 0010. LED 7 thanh hiện số 2.",
+      "why": "Q0 lật 1 → 0 làm Q̄0 vọt 0 → 1 (sườn lên), kích FF1 lật Q1 từ 0 → 1. Q̄1 tụt 1 → 0 nên FF2 đứng im."
+    },
+    {
+      "action": "[Mạch 1] Xung Clock thứ 3 đến thứ 9",
+      "result": "Q3Q2Q1Q0 tăng lần lượt 0011 (3) → 0100 (4) → 0101 (5) → 0110 (6) → 0111 (7) → 1000 (8) → 1001 (9). LED 7 thanh hiện đúng các số 3, 4, 5, 6, 7, 8, 9.",
+      "why": "Cứ tầng trước rơi từ 1 về 0 thì chân Q̄ của nó bật từ 0 lên 1 để cộng nhớ sang tầng kế tiếp."
+    },
+    {
+      "action": "[Mạch 1] Xung Clock thứ 10 đến thứ 14",
+      "result": "Q3Q2Q1Q0 từ 1010 (10) đến 1110 (14). LED 7 thanh KHÔNG hiện 10..14 mà hiện các ký hiệu lạ: 10 hiện chữ c nhỏ (d,e,g); 11 hiện c ngược (c,d,g); 12 hiện chữ u trên (b,f,g); 13 hiện móc (a,d,f,g); 14 hiện chữ t/E khuyết (d,e,f,g).",
+      "why": "1 đèn LED 7 thanh và IC 74LS247 chỉ giải mã chuẩn mã BCD từ 0 đến 9. Các mã 10..14 nằm ngoài BCD nên ra hình đặc biệt của IC."
+    },
+    {
+      "action": "[Mạch 1] Xung Clock thứ 15, rồi xung thứ 16",
+      "result": "Xung 15: Q3Q2Q1Q0 = 1111, LED 7 thanh TẮT TRẮNG. Xung 16: Q3Q2Q1Q0 quay về 0000, LED hiện lại số 0.",
+      "why": "Theo thiết kế IC 74LS247, mã 1111 tắt hết 7 thanh. Sang xung 16, cả 4 tầng lần lượt lật từ 1 về 0 hoàn tất 1 chu kỳ 16 số."
+    },
+    {
+      "action": "[Mạch 2: Đếm 1→9 có gắn 74LS00] Đang ở số 9 (1001), có thêm 1 xung Clock",
+      "result": "LED 7 thanh nhảy thẳng từ số 9 về số 1 (Q3Q2Q1Q0 = 0001), không thấy hiện ký hiệu lạ và không bao giờ về số 0.",
+      "why": "Từ 1001 nhích thêm 1 xung sẽ thoáng chạm 1010 (Q3=1, Q1=1). Cổng NAND lập tức xuất 0V vào S̄0 (ép Q0=1) và R̄1, R̄2, R̄3 (xóa Q1,Q2,Q3=0), đưa mạch về ngay 0001 trong vài phần triệu giây."
+    },
+    {
+      "action": "Bấm nút cơ học 1 cái nhưng thấy số trên LED nhảy vọt 2–3 đơn vị (ví dụ từ 2 vọt lên 5)",
+      "result": "Mạch đếm nhảy cóc không đều.",
+      "why": "Lá đồng trong nút bấm cơ bị rung (dội phím) va chạm nhiều lần trong 1 cú bấm, tạo ra 2–3 sườn lên liên tiếp khiến IC tưởng bạn bấm nhiều lần."
+    },
+    {
+      "action": "Chạm thử chân 3 (LT̄) của IC 74LS247 xuống 0V (GND)",
+      "result": "LED 7 thanh sáng rực đủ cả 7 thanh (hiện số 8).",
+      "why": "Chân LT̄ (Lamp Test - kiểm tra đèn) tích cực mức thấp, dùng để kiểm tra nhanh xem LED 7 thanh và 74LS247 đã nối đúng nguồn chưa."
+    }
+  ],
+  "qa": [
+    {
+      "q": "Mạch này dùng để làm gì và tại sao lại gọi là bộ đếm 'không đồng bộ'?",
+      "a": "Dạ mạch này dùng để đếm số xung nhịp đi vào và hiện kết quả lên LED 7 thanh, đồng thời chia nhỏ tần số xung. Gọi là 'không đồng bộ' vì xung Clock bên ngoài chỉ cấp cho duy nhất Flip-flop đầu tiên (FF0), còn các Flip-flop sau phải chờ đầu ra Q̄ của tầng trước kích sang nên cả 4 bit không lật cùng một lúc."
+    },
+    {
+      "q": "Tại sao trên mỗi con Flip-flop D em phải nối chân Q̄ vòng về chân D, và cũng lấy Q̄ (chứ không phải Q) nối sang Clock tầng sau?",
+      "a": "Dạ nối Q̄ về D để biến Flip-flop D thành bộ tự lật trạng thái: đang 0 thì chờ sẵn 1, đang 1 thì chờ sẵn 0 cho nhịp Clock kế tiếp. Còn phải lấy Q̄ nối sang Clock tầng sau vì IC 74LS74 chỉ kích ở sườn lên (0 lên 1): khi bit trước đếm hết từ 1 rơi về 0 thì Q̄ của nó bật từ 0 lên 1, tạo đúng sườn lên để cộng nhớ cho bit sau."
+    },
+    {
+      "q": "Nếu bây giờ thầy bắt em rút dây Q̄ ra, đổi sang lấy chân Q nối vào chân Clock của tầng sau thì mạch chạy thế nào?",
+      "a": "Dạ mạch sẽ biến ngay thành bộ đếm LÙI (đếm xuống từ 15 về 0: 1111 → 1110 → ... → 0000). Vì khi đó ngay lúc bit trước nhảy từ 0 lên 1 đã tạo sườn lên kích luôn bit sau lật sớm, làm ngược chiều đếm lại ạ."
+    },
+    {
+      "q": "Ở yêu cầu hai (đếm từ 0001 đến 1001), tại sao cổng NAND chỉ nối vào mỗi Q3 và Q1 mà không cần kiểm tra Q2 và Q0?",
+      "a": "Dạ vì mình muốn mạch đếm hết số 9 (1001), vừa chớm bước sang số 10 (1010) là bị ép quay về số 1 ngay. Trong suốt chuỗi đếm từ 1 đến 10, số 10 (1010) là số đầu tiên có cả Q3 và Q1 cùng bằng 1, nên chỉ cần 1 cổng NAND 2 đầu vào bắt đúng cặp Q3, Q1 là đủ và tiết kiệm cổng nhất ạ."
+    },
+    {
+      "q": "Cũng ở mạch đếm 1 đến 9 đó, tại sao đầu ra cổng NAND lại nối vào chân S̄ của FF0 nhưng lại nối vào chân R̄ của FF1, FF2, FF3? Nếu thầy nối nhầm vào R̄ của FF0 luôn thì sao?",
+      "a": "Dạ vì em cần ép mạch quay về số 1 (0001), nghĩa là bit Q0 phải bằng 1 (cần kéo chân đặt S̄ của FF0 xuống 0), còn Q3, Q2, Q1 phải bằng 0 (cần kéo chân xóa R̄ của 3 con đó xuống 0). Nếu cắm nhầm vào R̄ của FF0 luôn thì cả 4 bit đều bị xóa về 0000, mạch sẽ biến thành bộ đếm từ 0 đến 9 (bộ đếm BCD) chứ không phải 1 đến 9 ạ."
+    },
+    {
+      "q": "Nếu em quên không nối các chân S̄ và R̄ không dùng tới lên +5V mà để lơ lửng hoặc chạm đất thì chuyện gì xảy ra?",
+      "a": "Dạ các chân S̄ (Preset) và R̄ (Clear) của 74LS74 tích cực ở mức 0 và có quyền ưu tiên cao nhất, đè lên cả xung Clock. Nếu chạm đất (0V), Flip-flop đó bị khóa cứng ở 1 hoặc 0 khiến số đếm bị kẹt; còn nếu để lơ lửng không nối +5V thì rất dễ bắt nhiễu làm mạch tự nhảy số hoặc tự xóa bất thường."
+    },
+    {
+      "q": "Tại sao khi em bấm nút cơ học 1 lần mà LED 7 thanh lại nhảy vọt từ số 2 lên thẳng số 5?",
+      "a": "Dạ do hiện tượng rung (dội) tiếp điểm cơ khí của nút bấm ạ. Khi em ấn xuống một cái, hai lá kim loại bên trong va đập nảy lên xuống vài lần trong vài mili-giây, tạo ra nhiều sườn lên liên tiếp làm IC 74LS74 đếm thành nhiều xung; muốn đếm chuẩn từng số thì dùng máy phát xung vuông 1 Hz hoặc lắp thêm mạch lọc chống rung."
+    },
+    {
+      "q": "Lắp xong xuôi, bật nguồn lên thấy LED 7 thanh tối đen hoặc đứng im một số không đếm, em kiểm tra cái gì trước?",
+      "a": "Dạ đầu tiên em chạm thử chân 3 (LT̄) của 74LS247 xuống GND: nếu LED không hiện đủ số 8 thì lỗi ở cụm LED 7 thanh (sai chân COM +5V, nhầm LED chung cực âm, hoặc thiếu nguồn 74LS247). Nếu LED hiện tốt số 8 mà vẫn đứng im không đếm, em kiểm tra ngay 8 chân S̄, R̄ của hai con 74LS74 đã lên đủ +5V chưa và máy phát xung đã chỉnh đúng sóng vuông 0V–5V (không bị âm) vào chân 3 của FF0 chưa."
+    },
+    {
+      "q": "Trong hộp linh kiện thầy có để cả IC J-K Flip-flop 74LS76 (hoặc 74LS73). Nếu bắt lắp bộ đếm này bằng IC đó thì đổi khác chỗ nào?",
+      "a": "Dạ với Flip-flop J-K, để nó tự lật trạng thái thì mình nối cả hai chân J và K lên +5V (thay vì nối vòng Q̄ về D). Quan trọng nhất là hai IC này kích ở sườn XUỐNG (1 về 0) nên muốn đếm lên phải nối chân Q (chứ không phải Q̄) sang Clock tầng sau, và chân nguồn của chúng nằm ở giữa thân IC rất lạ: 74LS76 có VCC chân 5, GND chân 13; còn 74LS73 có VCC chân 4, GND chân 11."
+    },
+    {
+      "q": "Muốn mở rộng mạch này để đếm từ 0 đến 99 hiển thị trên 2 đèn LED 7 thanh thì làm thế nào?",
+      "a": "Dạ em làm 2 cụm mạch đếm BCD 0 đến 9 (reset ở 1010 về 0000) giống hệt nhau: cụm thứ nhất đếm hàng đơn vị, cụm thứ hai đếm hàng chục, mỗi cụm có 1 IC 74LS247 và 1 LED 7 thanh riêng. Sau đó em lấy tín hiệu reset (hoặc sườn xuống của bit Q3 khi từ 9 về 0) của hàng đơn vị đưa sang làm xung Clock kích cho hàng chục tăng thêm 1 mỗi khi hàng đơn vị đếm đủ 10 xung ạ."
+    }
+  ],
+  "docs": [
+    {
+      "label": "Đề thi gốc Bài 14.1 (De_thi_cuoi_ky_IT2140.pdf - Trang 10)",
+      "url": "De_thi_cuoi_ky_IT2140.pdf#page=10"
+    },
+    {
+      "label": "Tài liệu đầy đủ + Bảng đấu chân Bài 14.1 (TaiLieu.pdf - Trang 106)",
+      "url": "TaiLieu.pdf#page=106"
+    },
+    {
+      "label": "Tài liệu rút gọn có ảnh Tinkercad Bài 14.1 (TL2.pdf - Trang 76)",
+      "url": "TL2.pdf#page=76"
+    },
+    {
+      "label": "File Word gốc (Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx)",
+      "url": "Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx"
+    }
+  ]
+}
