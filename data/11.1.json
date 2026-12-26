@@ -1,0 +1,140 @@
+{
+  "id": "11.1",
+  "title": "Bài 11.1. Bộ chọn kênh MUX 2-1",
+  "shortTitle": "Bộ chọn kênh MUX 2-1",
+  "summary": "Mạch này là bộ MUX 2-1 (Multiplexer 2-to-1 - bộ chọn kênh 2 sang 1), hoạt động như cái gạt ray tàu hỏa: dùng 1 công tắc điều khiển S để chọn cho kênh dữ liệu I0 đi ra Y (khi S = 0) hoặc cho kênh dữ liệu I1 đi ra Y (khi S = 1). Ngoài kiểm tra bằng LED, đề còn yêu cầu cấp xung vuông và đo sóng trên máy hiện sóng.",
+  "components": [
+    {
+      "name": "IC 74LS04 (6 cổng NOT - dùng 1 cổng)",
+      "role": "Đảo ngược tín hiệu công tắc chọn S thành S̄ (đưa 1 vào thì ra 0, đưa 0 vào thì ra 1).",
+      "why": "Hai nhánh dữ liệu I0 và I1 không được mở cùng một lúc. Cổng NOT tạo ra S̄ luôn ngược với S để hễ cửa bên này mở (1) thì cửa bên kia chắc chắn đóng (0).",
+      "pins": [
+        "Nguồn & Đất: Chân 14 nối +5V (VCC), Chân 7 nối đất 0V (GND).",
+        "Cổng đảo số 1: Chân 1 nhận tín hiệu chọn kênh S → Chân 2 xuất ra tín hiệu ngược S̄ (nối sang cửa AND của kênh I0)."
+      ]
+    },
+    {
+      "name": "IC 74LS08 (4 cổng AND - dùng 2 cổng)",
+      "role": "Làm 2 thanh chắn barie riêng cho hai làn dữ liệu I1 và I0: bên nào nhận lệnh mở (= 1) thì cho dữ liệu đi qua, bên nào nhận lệnh khóa (= 0) thì chặn về 0.",
+      "why": "Theo phép nhân AND: bất kỳ dữ liệu I nào nhân với 0 đều bị khóa chết bằng 0 (I · 0 = 0), còn nhân với 1 thì giữ nguyên chính nó (I · 1 = I).",
+      "pins": [
+        "Nguồn & Đất: Chân 14 nối +5V (VCC), Chân 7 nối 0V (GND).",
+        "Cổng AND 1 (canh kênh I1): Chân 1 nhận I1, Chân 2 nối thẳng vào S → Chân 3 xuất ra (I1 · S).",
+        "Cổng AND 2 (canh kênh I0): Chân 4 nhận I0, Chân 5 nối vào chân 2 của 74LS04 (nhận S̄) → Chân 6 xuất ra (I0 · S̄)."
+      ]
+    },
+    {
+      "name": "IC 74LS32 (4 cổng OR - dùng 1 cổng)",
+      "role": "Hợp hai nhánh ra từ 2 cổng AND về chung một đường đầu ra duy nhất Y.",
+      "why": "Vì lúc nào cũng có một nhánh bị cổng AND khóa bằng 0, phép cộng OR (X + 0 = X) sẽ cho toàn bộ tín hiệu của nhánh đang mở đi lọt ra Y nguyên vẹn.",
+      "pins": [
+        "Nguồn & Đất: Chân 14 nối +5V (VCC), Chân 7 nối 0V (GND).",
+        "Cổng OR 1: Chân 1 nối từ chân 3 của 74LS08, Chân 2 nối từ chân 6 của 74LS08 → Chân 3 xuất ra đầu ra cuối cùng Y."
+      ]
+    },
+    {
+      "name": "Công tắc / Nút bấm, Trở 10 kΩ, LED & Trở 330 Ω + Máy tạo xung & Máy hiện sóng",
+      "role": "Tạo mức 0/1 để thử bằng đèn LED trước, sau đó phát xung vuông vào 1 kênh để xem mạch gạt chọn sóng trên màn hình oscilloscope.",
+      "why": "Dùng trở 10 kΩ nối đầu vào xuống GND nếu lắp nút bấm 2 chân (tránh hở chân biến thành mức 1), trở 330 Ω hạn dòng bảo vệ LED. Khi đo sóng, cấp xung vuông vào 1 kênh và giữ kênh kia cố định ở 0V để thấy rõ sóng bật/tắt theo công tắc S.",
+      "pins": [
+        "Phần LED tĩnh: 3 công tắc cấp tín hiệu cho S, I0, I1; đầu ra chân 3 của 74LS32 nối qua trở 330 Ω tới chân dài LED Y (chân ngắn nối GND).",
+        "Phần đo sóng (tháo LED ở Y để sóng vuông đẹp): Kẹp dây đỏ máy tạo xung (sóng vuông TTL 0V–5V, 1 kHz) vào I0, nối cứng I1 xuống GND (0V). Kẹp CH1 máy hiện sóng vào I0, CH2 vào Y (chân 3 của 74LS32) rồi gạt S từ 0 sang 1 để xem. Xong đổi ngược lại: cắm xung vào I1, nối I0 xuống GND."
+      ]
+    }
+  ],
+  "howItWorks": [
+    "Bước 1 (Tách lệnh chọn S thành 2 chiều ngược nhau): Tín hiệu từ công tắc chọn S chia làm 2 ngả: một ngả đi thẳng vào cổng AND 1 (của I1), ngả kia đi qua cổng NOT (74LS04) bị lật ngược thành S̄ rồi mới vào cổng AND 2 (của I0).",
+    "Bước 2 (Khi gạt S = 0 → Mở đường cho I0): Cổng AND 1 nhận S = 0 nên đóng sập lại (chân 3 của 74LS08 ra 0 bất chấp I1 bằng mấy). Ngược lại S̄ = 1 mở toang cổng AND 2, cho I0 đi thẳng ra chân 6 của 74LS08 rồi qua cổng OR ra Y (Y = I0).",
+    "Bước 3 (Khi gạt S = 1 → Mở đường cho I1): Đến lượt S̄ tụt về 0 khóa chặt cổng AND 2 (chặn đứng I0), trong khi S = 1 mở cổng AND 1 cho I1 đi qua cổng OR ra thẳng Y (Y = I1).",
+    "Bước 4 (Kiểm chứng trên máy hiện sóng): Khi bơm xung vuông 0V–5V vào I0 và ghim I1 = 0V, hễ gạt S = 0 thì màn hình kênh Y hiện chuỗi xung vuông nhảy y hệt I0; vừa gạt S = 1 thì sóng biến mất ngay, kênh Y nằm bẹp thành đường thẳng 0V theo I1."
+  ],
+  "switchTableNote": "Biểu thức của mạch: Y = S̄·I0 + S·I1. Chữ 'X' trong bảng nghĩa là 'bất kỳ (0 hay 1 đều không ảnh hưởng)' vì kênh đó đang bị khóa.",
+  "switchTable": [
+    {
+      "action": "[Phần LED] S = 0, I0 = 0 (I1 = X: gạt 0 hay 1 tùy ý)",
+      "result": "Y = 0 (LED Y tắt; đo chân 3 của 74LS32 ≈ 0,2 V).",
+      "why": "S = 0 chọn kênh I0. Vì I0 đang bằng 0 nên đầu ra Y bằng 0, gạt thử I1 lên xuống LED Y vẫn tắt im."
+    },
+    {
+      "action": "[Phần LED] S = 0, I0 = 1 (I1 = X: gạt 0 hay 1 tùy ý)",
+      "result": "Y = 1 (LED Y sáng; đo chân 3 của 74LS32 ≈ 3,5–4,5 V).",
+      "why": "S = 0 mở cửa cho I0 = 1 đi thẳng qua AND 2 và OR ra Y."
+    },
+    {
+      "action": "[Phần LED] S = 1, I1 = 0 (I0 = X: gạt 0 hay 1 tùy ý)",
+      "result": "Y = 0 (LED Y tắt).",
+      "why": "S = 1 chuyển sang chọn kênh I1 (khóa I0). Vì I1 = 0 nên Y = 0, gạt thử I0 không làm Y sáng lên được."
+    },
+    {
+      "action": "[Phần LED] S = 1, I1 = 1 (I0 = X: gạt 0 hay 1 tùy ý)",
+      "result": "Y = 1 (LED Y sáng).",
+      "why": "S = 1 mở cửa cho I1 = 1 đi qua AND 1 và OR ra Y."
+    },
+    {
+      "action": "[Phần Đo Sóng] Cắm xung vuông 0–5V vào I0, nối I1 xuống 0V → Gạt S = 0 rồi S = 1",
+      "result": "Khi S = 0: Sóng Y là xung vuông CÙNG PHA, cùng biên độ với I0. Khi S = 1: Sóng Y biến thành đường thẳng 0V.",
+      "why": "S = 0 nối thông xung từ I0 ra Y; S = 1 ngắt I0 và nối mức tĩnh 0V của I1 ra Y."
+    },
+    {
+      "action": "[Phần Đo Sóng] Đổi cắm xung vuông vào I1, nối I0 lên +5V → Gạt S = 0 rồi S = 1",
+      "result": "Khi S = 0: Sóng Y là đường thẳng mức cao (+4..5V). Khi S = 1: Sóng Y hiện xung vuông CÙNG PHA với I1.",
+      "why": "S = 0 chọn mức cao tĩnh của I0; S = 1 chọn chuỗi xung động của I1."
+    }
+  ],
+  "qa": [
+    {
+      "q": "Bộ chọn kênh MUX 2-1 này dùng để làm gì ngoài thực tế?",
+      "a": "Dạ nó đóng vai trò như một công tắc chuyển mạch điều khiển bằng điện: chọn 1 trong 2 nguồn dữ liệu I0 hoặc I1 để đưa ra 1 đường dây chung Y tùy theo chân chọn S. Trong máy tính nó dùng rất nhiều để chọn số cộng hay số bù khi làm phép cộng-trừ (như Bài 12.1) hoặc chọn chế độ nạp/dịch dữ liệu (như Bài 15.2)."
+    },
+    {
+      "q": "Con IC 74LS04 (cổng NOT) trong mạch này để làm gì? Nếu thầy rút bỏ nó đi và nối thẳng S vào cả 2 cổng AND thì sao?",
+      "a": "Dạ IC 74LS04 tạo tín hiệu ngược S̄ để đảm bảo tại một lúc chỉ có đúng 1 cổng AND mở và 1 cổng AND khóa. Nếu bỏ nó đi và nối thẳng S vào cả 2 cổng AND thì mạch hỏng chức năng chọn kênh: khi S = 0 cả hai cửa cùng khóa nên Y luôn bằng 0, còn khi S = 1 cả hai cửa cùng mở làm I0 và I1 trộn lẫn vào nhau (Y = I0 + I1)."
+    },
+    {
+      "q": "Chữ 'X' ghi trong bảng thật của đề bài nghĩa là gì, làm sao em chứng minh được chữ 'X' đó trên mạch thật?",
+      "a": "Dạ chữ 'X' nghĩa là 'không quan tâm' (Don't care) — tức là kênh đang không được chọn thì bằng 0 hay bằng 1 cũng không làm nhúc nhích đầu ra Y. Trên mạch thật, khi em giữ S = 0 (đang chọn I0), em gạt công tắc I1 bật tắt liên tục mà đèn LED Y vẫn đứng yên theo đúng I0, đó chính là chứng minh I1 = X ạ."
+    },
+    {
+      "q": "Nếu dây nối từ chân 2 của 74LS04 sang chân 5 của 74LS08 bị tuột ra (hở chân 5 của 74LS08) thì gạt công tắc S mạch chạy thế nào?",
+      "a": "Dạ vì họ IC 74LS tự hiểu chân đầu vào bị hở là mức 1, nên cổng AND của kênh I0 sẽ bị mở toang vĩnh viễn! Lúc đó gạt S = 0 thì mạch vẫn ra đúng I0, nhưng khi gạt S = 1 để chọn I1 thì kênh I0 không chịu tắt đi, làm đầu ra bị dính lỗi Y = I0 + I1 (chỉ cần I0 đang bật 1 là Y sáng mãi dù I1 = 0)."
+    },
+    {
+      "q": "Nếu thầy thay con IC cuối cùng 74LS32 (cổng OR) bằng con 74LS08 (cổng AND) thì đèn Y sẽ thế nào?",
+      "a": "Dạ đèn Y sẽ tắt tối thui vĩnh viễn (luôn bằng 0) trong mọi trường hợp ạ! Vì hai nhánh trước đó một nhánh đi với S, một nhánh đi với S̄ nên lúc nào cũng có ít nhất một nhánh xuất ra số 0; đưa vào cổng AND ở cuối thì nhân với 0 luôn luôn ra 0."
+    },
+    {
+      "q": "Em dùng 1 máy tạo xung và 1 máy hiện sóng kiểm tra mạch MUX 2-1 này như thế nào?",
+      "a": "Dạ em tháo đèn LED ở đầu ra Y để sóng không bị sụt áp, kẹp xung vuông 0V–5V vào I0 còn I1 em ghim cố định xuống đất 0V. Nhìn trên máy hiện sóng: khi gạt S = 0 thì kênh Y hiện sóng vuông trùng khít với I0, khi gạt S = 1 thì sóng tắt biến thành đường thẳng 0V; sau đó em đổi xung sang I1, ghim I0 xuống 0V và thử lại chiều ngược lại."
+    },
+    {
+      "q": "Nếu phòng thi hết sạch cả 74LS04, 74LS08 lẫn 74LS32, thầy chỉ phát cho em đúng 1 con IC 74LS00 (4 cổng NAND) thì có lắp được MUX 2-1 không?",
+      "a": "Dạ lắp được trọn vẹn vừa khít 1 con 74LS00 luôn ạ! Em dùng cổng NAND thứ 1 nối chập hai đầu vào để làm cổng đảo tạo S̄ từ S; cổng NAND thứ 2 nhận (I0, S̄); cổng NAND thứ 3 nhận (I1, S); rồi đưa đầu ra của cổng 2 và cổng 3 vào cổng NAND thứ 4 là theo định lý De Morgan nó ra đúng Y = S̄·I0 + S·I1."
+    },
+    {
+      "q": "Lắp mạch xong, gạt S = 1 thì đèn Y ăn theo I1 rất chuẩn, nhưng gạt S = 0 thì dù bật I0 = 1 đèn Y vẫn tắt ngúm, em kiểm tra chỗ nào trước?",
+      "a": "Dạ nhánh S = 1 chạy tốt chứng tỏ IC 74LS08, IC 74LS32 và đèn LED Y đều đã sống và đúng nguồn. Lỗi chắc chắn nằm riêng ở nhánh S = 0: em đo ngay chân 14 và chân 7 của IC 74LS04 xem đã cấp nguồn 5V chưa, rồi đo chân 2 của 74LS04 khi S = 0 xem có ra ~4V truyền sang tới chân 5 của 74LS08 không."
+    },
+    {
+      "q": "Muốn mở rộng từ các khối MUX 2-1 này thành bộ chọn 4 kênh MUX 4-1 thì cần ghép mấy khối và nối chân chọn thế nào?",
+      "a": "Dạ em ghép hình cây gồm 3 khối MUX 2-1: tầng đầu dùng 2 khối (khối trên chọn giữa I0 và I1, khối dưới chọn giữa I2 và I3) có chân chọn nối chung vào bit thấp S0. Tầng sau dùng khối MUX 2-1 thứ ba nhận 2 đầu ra của tầng đầu và điều khiển bằng bit cao S1 để lấy ra Y cuối cùng."
+    }
+  ],
+  "docs": [
+    {
+      "label": "Đề thi gốc Bài 11.1 (De_thi_cuoi_ky_IT2140.pdf - Trang 4)",
+      "url": "De_thi_cuoi_ky_IT2140.pdf#page=4"
+    },
+    {
+      "label": "Tài liệu đầy đủ + Bảng đấu chân Bài 11.1 (TaiLieu.pdf - Trang 42)",
+      "url": "TaiLieu.pdf#page=42"
+    },
+    {
+      "label": "Tài liệu rút gọn có ảnh Tinkercad Bài 11.1 (TL2.pdf - Trang 32)",
+      "url": "TL2.pdf#page=32"
+    },
+    {
+      "label": "File Word gốc (Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx)",
+      "url": "Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx"
+    }
+  ]
+}
