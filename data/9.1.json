@@ -1,0 +1,148 @@
+{
+  "id": "9.1",
+  "title": "Bài 9.1. DAC 3-bit dùng điện trở có trọng số nhị phân",
+  "shortTitle": "DAC 3-bit điện trở trọng số",
+  "summary": "Mạch này là bộ DAC (Digital-to-Analog Converter - bộ đổi tín hiệu số sang điện áp tương tự) 3-bit: đổi 3 công tắc S1 S2 S3 (từ 000 đến 111) thành 8 mức điện áp âm đều nhau từ 0 V đến -8,75 V (mỗi nấc cách nhau -1,25 V). Trong đó S1 nặng nhất (góp -5 V), S2 ở giữa (-2,5 V) và S3 nhẹ nhất (-1,25 V).",
+  "components": [
+    {
+      "name": "IC LM741 (Op-amp - Bộ khuếch đại thuật toán, vỏ 8 chân)",
+      "role": "Gom tổng dòng điện từ 3 nhánh công tắc chảy vào rồi biến thành điện áp âm Vo ở đầu ra chân 6.",
+      "why": "Chân 3 (+) nối đất 0V nên IC luôn tự ghim chân 2 (-) ở mức xấp xỉ 0V (gọi là đất ảo). Nhờ vậy dòng điện từ 3 nhánh đổ về chân 2 không lọt vào trong IC mà buộc phải chảy hết qua điện trở hồi tiếp RF sang chân 6, kéo điện áp chân 6 tụt xuống mức âm tương ứng.",
+      "pins": [
+        "Nguồn đối xứng (BẮT BUỘC kiểm kỹ trước khi bật điện!): Chân 7 nối nguồn dương +15V (V+), Chân 4 nối nguồn âm -15V (V-). Cắm ngược 2 chân này là IC nóng bỏng và cháy ngay!",
+        "Chân đất chuẩn: Chân 3 (đầu vào không đảo +) nối thẳng xuống đất chung 0V (GND). Lưu ý nối chung dây GND của nguồn ±15V với cực âm của nguồn 5V.",
+        "Đầu vào gom dòng: Chân 2 (đầu vào đảo -) là nút cộng, nơi chụm chung 4 đầu điện trở: R1, R2, R3 và RF.",
+        "Đầu ra: Chân 6 (OUTPUT) nối với đầu kia của RF và chạm que đỏ đồng hồ vạn năng để đo Vo (que đen đồng hồ kẹp vào GND). Các chân 1, 5, 8 bỏ trống."
+      ]
+    },
+    {
+      "name": "8 con điện trở 10 kΩ (ghép thành R1 = 10k, R2 = 20k, R3 = 40k và RF = 10k)",
+      "role": "Chia dòng điện của 3 nhánh S1, S2, S3 theo đúng tỉ lệ trọng số nhị phân 4 : 2 : 1 và quyết định độ lớn điện áp ra.",
+      "why": "Đề thi chỉ phát toàn điện trở 10 kΩ (14 con), không có sẵn con 20 kΩ và 40 kΩ. Điện trở mắc nối tiếp thì cộng dồn giá trị, mà điện trở càng lớn thì dòng điện chảy qua càng nhỏ (I = V/R), nên 10k cho dòng mạnh gấp đôi 20k và gấp bốn 40k.",
+      "pins": [
+        "Nhánh R1 = 10 kΩ (của S1 - bit nặng nhất MSB): Dùng 1 con 10 kΩ nối từ chân giữa S1 vào chân 2 của LM741.",
+        "Nhánh R2 = 20 kΩ (của S2 - bit giữa): Mắc nối tiếp 2 con 10 kΩ từ chân giữa S2 vào chân 2 của LM741.",
+        "Nhánh R3 = 40 kΩ (của S3 - bit nhẹ nhất LSB): Mắc nối tiếp 4 con 10 kΩ từ chân giữa S3 vào chân 2 của LM741. (Nhớ cắm điểm nối giữa các điện trở vào hàng lỗ riêng, đừng cắm 2 chân của cùng 1 con trở vào chung 1 hàng 5 lỗ làm chập nó!).",
+        "Điện trở hồi tiếp RF = 10 kΩ: Dùng 1 con 10 kΩ bắc cầu từ chân 2 sang chân 6 của LM741."
+      ]
+    },
+    {
+      "name": "3 công tắc gạt 3 chân (S1, S2, S3) & Nguồn chuẩn Vref = 5V",
+      "role": "Đóng vai trò 3 bit nhị phân đầu vào: gạt lên cấp +5V (mức 1), gạt xuống nối 0V (mức 0) cho từng nhánh điện trở.",
+      "why": "Công tắc 3 chân có chân giữa là chân chung (COM): gạt sang bên nào thì chân giữa ăn điện bên đó, đảm bảo khi tắt về 0 thì nhánh điện trở được nối chặt xuống 0V chứ không bị lơ lửng thu nhiễu.",
+      "pins": [
+        "Chân giữa của S1, S2, S3: Lần lượt nối vào đầu các nhánh R1 (10k), R2 (20k), R3 (40k).",
+        "Hai chân bìa của mỗi công tắc: Một chân nối lên đường +5V (Vref), chân bìa còn lại nối xuống đường 0V (GND)."
+      ]
+    }
+  ],
+  "howItWorks": [
+    "Bước 1 (Cấp nguồn và tạo mốc 0V): Cấp +15V vào chân 7, -15V vào chân 4 của LM741 và nối chân 3 xuống GND. Nhờ có điện trở RF nối từ chân 6 vòng về chân 2, LM741 tự giữ chân 2 luôn ở mức đất ảo 0V.",
+    "Bước 2 (Đổi mức gạt công tắc thành dòng điện có trọng số): Khi một công tắc gạt về 0V, hai đầu điện trở nhánh đó đều là 0V nên dòng bằng 0 mA. Khi gạt lên +5V: nếu là S1 (qua R1 = 10k) sẽ tạo dòng lớn nhất 5V / 10k = 0,5 mA; nếu là S2 (qua R2 = 20k) tạo dòng bằng một nửa là 0,25 mA; nếu là S3 (qua R3 = 40k) tạo dòng bằng một phần tư là 0,125 mA.",
+    "Bước 3 (Cộng dòng độc lập tại chân 2): Vì chân 2 luôn ghim ở 0V, dòng điện từ nhánh nào đi riêng nhánh đó không tràn ngược sang nhau. Tổng dòng Itổng dồn tới chân 2 đúng bằng tổng dòng của các công tắc đang bật mức 1.",
+    "Bước 4 (Đổi dòng tổng thành điện áp âm ở chân 6): Toàn bộ dòng Itổng không chui vào chân 2 mà chảy thẳng qua RF = 10 kΩ sang chân 6, tạo ra điện áp Vo = -Itổng × 10 kΩ = -(5·S1 + 2,5·S2 + 1,25·S3). Gạt càng nhiều công tắc có trọng số lớn lên 1, điện áp đo ở chân 6 càng âm sâu."
+  ],
+  "switchTableNote": "Công thức tính nhanh: Vo = -(10/10·V1 + 10/20·V2 + 10/40·V3) = -(5·S1 + 2,5·S2 + 1,25·S3) V (với S = 0 hoặc 1). Đồng hồ vạn năng vặn thang DCV (20V), que đen kẹp GND, que đỏ chạm chân 6. Thực tế trên bo mạch lệch ±0,05 đến ±0,15 V do sai số điện trở là hoàn toàn bình thường.",
+  "switchTable": [
+    {
+      "action": "S1 S2 S3 = 0 0 0 (cả 3 công tắc gạt về GND)",
+      "result": "Vo = 0,00 V (Itổng = 0 mA)",
+      "why": "Cả 3 nhánh đều nối 0V, không có dòng điện nào chảy qua RF nên chân 6 bằng 0V."
+    },
+    {
+      "action": "S1 S2 S3 = 0 0 1 (chỉ bật S3 - bit nhẹ nhất)",
+      "result": "Vo = -1,25 V (Itổng = 0,125 mA)",
+      "why": "Chỉ nhánh R3 = 40 kΩ nhận 5V: Vo = -(10k / 40k) × 5V = -1,25 V."
+    },
+    {
+      "action": "S1 S2 S3 = 0 1 0 (chỉ bật S2 - bit giữa)",
+      "result": "Vo = -2,50 V (Itổng = 0,250 mA)",
+      "why": "Chỉ nhánh R2 = 20 kΩ nhận 5V: Vo = -(10k / 20k) × 5V = -2,50 V."
+    },
+    {
+      "action": "S1 S2 S3 = 0 1 1 (bật S2 và S3)",
+      "result": "Vo = -3,75 V (Itổng = 0,375 mA)",
+      "why": "Cộng đóng góp của S2 và S3: -2,50 V + (-1,25 V) = -3,75 V."
+    },
+    {
+      "action": "S1 S2 S3 = 1 0 0 (chỉ bật S1 - bit nặng nhất)",
+      "result": "Vo = -5,00 V (Itổng = 0,500 mA)",
+      "why": "Chỉ nhánh R1 = 10 kΩ nhận 5V: Vo = -(10k / 10k) × 5V = -5,00 V."
+    },
+    {
+      "action": "S1 S2 S3 = 1 0 1 (bật S1 và S3)",
+      "result": "Vo = -6,25 V (Itổng = 0,625 mA)",
+      "why": "Cộng đóng góp của S1 và S3: -5,00 V + (-1,25 V) = -6,25 V."
+    },
+    {
+      "action": "S1 S2 S3 = 1 1 0 (bật S1 và S2)",
+      "result": "Vo = -7,50 V (Itổng = 0,750 mA)",
+      "why": "Cộng đóng góp của S1 và S2: -5,00 V + (-2,50 V) = -7,50 V."
+    },
+    {
+      "action": "S1 S2 S3 = 1 1 1 (bật cả 3 công tắc lên +5V)",
+      "result": "Vo = -8,75 V (Itổng = 0,875 mA)",
+      "why": "Tổng cả 3 nhánh: -(5,00 + 2,50 + 1,25) = -8,75 V (vẫn nằm gọn trong ngưỡng nguồn -15V nên chưa bị bão hòa)."
+    }
+  ],
+  "qa": [
+    {
+      "q": "Mạch Bài 9.1 này dùng để làm gì và IC LM741 đóng vai trò gì trong mạch?",
+      "a": "Dạ mạch này là bộ DAC 3-bit, dùng để biến đổi mã số nhị phân 3 bit từ 3 công tắc thành một mức điện áp một chiều tương ứng. Con IC LM741 được mắc theo kiểu khuếch đại cộng đảo, làm nhiệm vụ gom tổng dòng điện từ 3 nhánh điện trở rồi nhân với RF để đổi thành điện áp âm ở chân số 6 ạ."
+    },
+    {
+      "q": "Trong 3 công tắc S1, S2, S3 thì cái nào có trọng số lớn nhất (MSB), cái nào nhỏ nhất (LSB), vì sao?",
+      "a": "Dạ công tắc S1 là bit nặng nhất (MSB) vì nó đi qua điện trở nhỏ nhất R1 = 10 kΩ, cho dòng điện lớn nhất nên một mình nó tạo ra -5 V. Ngược lại S3 là bit nhẹ nhất (LSB) vì đi qua điện trở lớn nhất R3 = 40 kΩ, dòng nhỏ bằng 1/4 của S1 nên chỉ đóng góp -1,25 V."
+    },
+    {
+      "q": "Hộp linh kiện thầy chỉ phát toàn điện trở 10 kΩ, em làm cách nào để có điện trở 20 kΩ và 40 kΩ?",
+      "a": "Dạ em mắc nối tiếp các điện trở 10 kΩ lại với nhau vì điện trở nối tiếp thì tổng trở cộng dồn. Cụ thể nhánh R2 = 20 kΩ em nối tiếp 2 con 10 kΩ, nhánh R3 = 40 kΩ em nối tiếp 4 con 10 kΩ, cộng với R1 và RF mỗi chỗ 1 con nữa là dùng hết tổng cộng 8 con 10 kΩ ạ."
+    },
+    {
+      "q": "Tại sao cấp điện áp đầu vào +5V dương mà đo đầu ra Vo lúc nào cũng mang dấu âm?",
+      "a": "Dạ vì dòng điện từ +5V được đưa vào chân số 2 là đầu vào đảo (-) của IC LM741, trong khi chân số 3 (+) nối đất 0V. Để hút được dòng điện dương đó chảy qua điện trở hồi tiếp RF mà vẫn giữ chân 2 ở mức đất ảo 0V, đầu ra chân 6 bắt buộc phải hạ điện áp xuống dưới 0V nên luôn mang dấu âm ạ."
+    },
+    {
+      "q": "Nếu bây giờ thầy thay con điện trở RF = 10 kΩ bằng 20 kΩ (2 con 10k nối tiếp) thì đầu ra thay đổi thế nào?",
+      "a": "Dạ mọi mức điện áp đầu ra lý thuyết sẽ tăng lớn gấp đôi vì Vo tỉ lệ thuận với RF (bước nhảy tăng từ -1,25 V lên -2,5 V). Tuy nhiên do IC LM741 chỉ nuôi bằng nguồn ±15 V (thực tế xuất tối đa khoảng -13 đến -14 V), nên ở hai tổ hợp cuối là 110 (tính ra -15 V) và 111 (tính ra -17,5 V) điện áp ra sẽ bị kẹt bão hòa ở khoảng -13,5 V chứ không xuống sâu hơn được."
+    },
+    {
+      "q": "Nếu thầy rút hẳn con điện trở hồi tiếp RF ra khỏi mạch thì đồng hồ đo ở chân 6 hiện bao nhiêu?",
+      "a": "Dạ nếu rút bỏ RF thì mạch mất đường hồi tiếp âm, độ khuếch đại của LM741 vọt lên hàng trăm nghìn lần và biến thành mạch so sánh. Lúc đó hễ có bất kỳ công tắc nào gạt lên 1 (+5V) là đầu ra chân 6 vọt thẳng xuống mức bão hòa âm sát nguồn nuôi (khoảng -13 V đến -14 V) ngay lập tức."
+    },
+    {
+      "q": "Đang từ 010 (-2,5 V), em gạt thêm S1 lên thành 110 thì đầu ra nhảy lên bao nhiêu, vì sao cộng thẳng được mà 2 nhánh không chia dòng của nhau?",
+      "a": "Dạ đầu ra sẽ nhảy từ -2,5 V xuống đúng -7,5 V (cộng thêm -5 V của S1). Hai nhánh không hề làm lệch dòng của nhau vì chân số 2 luôn được LM741 ghim chặt ở mức đất ảo 0V, nên mỗi nhánh chỉ nhìn thấy hiệu điện thế 5V - 0V = 5V của riêng mình, hoàn toàn độc lập với nhánh bên cạnh."
+    },
+    {
+      "q": "Giả sử em quên cấp nguồn âm -15V vào chân 4 (mà nối chân 4 xuống GND luôn) thì mạch chạy ra sao?",
+      "a": "Dạ mạch sẽ hỏng hoàn toàn chức năng vì đầu ra của Op-amp không bao giờ xuống thấp hơn nguồn nuôi âm ở chân 4 được. Khi chân 4 nối 0V mà mạch lại cần xuất điện áp âm từ -1,25 V đến -8,75 V, chân 6 sẽ bị kẹt cứng ở mức dương nhỏ quanh +1 V đến +2 V dù gạt công tắc thế nào."
+    },
+    {
+      "q": "Lắp mạch xong, bật nguồn lên mà gạt cả 3 công tắc đầu ra vẫn cứ đứng im ở 0V (hoặc kẹt cứng -13,5 V), em kiểm tra gì trước?",
+      "a": "Dạ nếu luôn đứng im ở 0V, em kiểm tra ngay dây nối chung GND giữa máy nguồn 5V với chân COM của nguồn ±15V (rất hay quên nối chung đất) và đo chân giữa công tắc xem đã có 5V chưa. Còn nếu kẹt cứng ở -13,5 V thì em kiểm tra ngay con điện trở RF giữa chân 2 và chân 6 có bị cắm lệch hàng lỗ không, và chân 3 đã nối chắc xuống GND chưa."
+    },
+    {
+      "q": "Muốn mở rộng mạch này lên thành DAC 4-bit hoặc 8-bit thì làm thế nào, và cách mở rộng đó gặp rắc rối gì lớn nhất?",
+      "a": "Dạ muốn thêm bit thứ 4 thì em lắp thêm 1 công tắc nữa đi qua điện trở R4 = 80 kΩ (gấp đôi 40 kΩ) chụm vào chân số 2, cứ mỗi bit sau điện trở lại nhân đôi lên. Nhưng nhược điểm chí mạng là lên tới 8-bit hay 12-bit thì điện trở tăng theo lũy thừa 2 lên tới hàng Mega-Ohm, vừa không thể ghép nối tiếp nổi vừa sai số rất lớn — đó là lý do thực tế người ta chuyển sang dùng mạng thang R-2R ở Bài 9.2 ạ."
+    }
+  ],
+  "docs": [
+    {
+      "label": "Đề thi gốc Bài 9.1 (De_thi_cuoi_ky_IT2140.pdf - Trang 1)",
+      "url": "De_thi_cuoi_ky_IT2140.pdf#page=1"
+    },
+    {
+      "label": "Tài liệu đầy đủ + Bảng đấu chân Bài 9.1 (TaiLieu.pdf - Trang 8)",
+      "url": "TaiLieu.pdf#page=8"
+    },
+    {
+      "label": "Tài liệu rút gọn có ảnh Tinkercad Bài 9.1 (TL2.pdf - Trang 7)",
+      "url": "TL2.pdf#page=7"
+    },
+    {
+      "label": "File Word gốc (Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx)",
+      "url": "Tai_lieu_on_thi_IT2140_12_bai_thuc_hanh_chinh_sua.docx"
+    }
+  ]
+}
